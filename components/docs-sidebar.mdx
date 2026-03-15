@@ -1,0 +1,131 @@
+---
+title: DocsSidebar
+description: The left-side documentation navigation sidebar that renders section pills and a hierarchical page tree, with support for excluding sections and individual pages.
+---
+
+`DocsSidebar` is the primary navigation element on documentation pages. It displays a list of section pills at the top (from `NAV_SECTIONS`) followed by a hierarchical list of pages grouped by section (from the Nuxt Content navigation tree). The active page is highlighted automatically based on the current route.
+
+**File:** `app/components/DocsSidebar.vue`
+
+## Props
+
+<ParamField path="tree" type="ContentNavigationItem" required>
+  The full documentation navigation tree returned by `useNavigation()` from Nuxt Content. This object contains nested `children` arrays that the sidebar walks to render section groups and page links.
+</ParamField>
+
+## Usage
+
+Pass the docs subtree from `useNavigation()` to the component. In a documentation layout:
+
+```vue
+<script setup lang="ts">
+import type { ContentNavigationItem } from '@nuxt/content';
+
+const { data } = await useNavigation();
+const docsTree = computed(
+  () => data.value?.find((i) => i.stem === 'docs')!
+);
+</script>
+
+<template>
+  <div class="flex">
+    <DocsSidebar :tree="docsTree" />
+    <main>
+      <slot />
+    </main>
+  </div>
+</template>
+```
+
+## Filtering content
+
+Two arrays in `app/lib/navigation.ts` control what the sidebar renders.
+
+### Excluding sections
+
+Add lowercased section titles to `SIDEBAR_EXCLUDED_SECTIONS` to hide entire groups:
+
+```typescript
+// app/lib/navigation.ts
+export const SIDEBAR_EXCLUDED_SECTIONS: string[] = [
+  'installation', // hides the entire "Installation" section group
+];
+```
+
+### Excluding individual pages
+
+Add full route paths to `SIDEBAR_EXCLUDED_PAGES` to hide specific pages from the list:
+
+```typescript
+// app/lib/navigation.ts
+export const SIDEBAR_EXCLUDED_PAGES: string[] = [
+  '/docs/introduction', // page is still accessible by URL, just not shown in the sidebar
+];
+```
+
+<Note>
+  Excluded pages and sections remain accessible via direct URL. Exclusion only removes the item from the sidebar UI.
+</Note>
+
+## Section pills
+
+The pills at the top of the sidebar come from `NAV_SECTIONS` in `app/lib/navigation.ts`:
+
+```typescript
+export const NAV_SECTIONS: NavItem[] = [
+  { name: 'Get Started', href: '/docs/getting-started/introduction' },
+  { name: 'Components', href: '/docs/components' },
+];
+```
+
+The active pill is determined by whether the current route starts with the section's `href`.
+
+## Page icons
+
+The sidebar renders a `LucideIcon` next to any page that declares a `navigation.icon` in its frontmatter. Set the icon name to any [Lucide](https://lucide.dev) icon:
+
+```yaml
+---
+title: My Page
+navigation:
+  icon: rocket
+---
+```
+
+## "New" badge
+
+Pages with a `new: true` field in their navigation metadata display a small green dot next to their title in the sidebar:
+
+```yaml
+---
+title: My New Page
+new: true
+---
+```
+
+## Styling
+
+The sidebar is hidden on mobile (`hidden lg:flex`) and uses sticky positioning relative to the header:
+
+| Class | Purpose |
+|---|---|
+| `sticky top-[calc(var(--header-height)+1px)]` | Stays fixed below the header when scrolling |
+| `h-[calc(100svh-var(--footer-height)-4rem)]` | Fills available viewport height |
+| `no-scrollbar overflow-x-hidden` | Scrollable without a visible scrollbar |
+
+Blur gradients at the top and bottom of the scroll area provide a fade effect when content overflows.
+
+## Feature flag
+
+The `showMcpDocs` flag from `app/lib/flag.ts` controls whether sections with `/mcp` in their `href` appear in the section pills. Set `showMcpDocs = true` to reveal MCP-specific navigation.
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="DocsTableOfContents" href="/components/docs-table-of-contents">
+    Right-side TOC that complements the sidebar for in-page navigation.
+  </Card>
+  <Card title="MobileNav" href="/components/mobile-nav">
+    Provides equivalent navigation for mobile viewports.
+  </Card>
+</CardGroup>

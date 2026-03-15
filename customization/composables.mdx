@@ -1,0 +1,288 @@
+---
+title: Composables
+description: Reference for the shared composables in app/composables/ — navigation, user config, color format, platform detection, and search.
+---
+
+The template includes five composables that handle shared logic across the application. Each composable is located in `app/composables/` and can be imported directly into any Vue component or page.
+
+## useNavigation
+
+**File:** `app/composables/useNavigation.ts`
+
+Transforms the raw Nuxt Content navigation tree into a typed structure suitable for the sidebar. It works around a current Nuxt Content limitation with grouped navigation rendering.
+
+### NavigationItem type
+
+```typescript
+export type NavigationItemType = "page" | "component" | "block" | "group";
+
+export type NavigationItem = {
+  title: string;
+  path: string;
+  stem?: string;
+  children?: NavigationItem[];
+  page?: false;
+  type?: NavigationItemType; // inferred automatically
+  [key: string]: unknown;
+};
+```
+
+### Type inference rules
+
+| Condition | Assigned type |
+| --- | --- |
+| Parent title is `"Components"` | `"component"` |
+| Parent title is `"Blocks"` | `"block"` |
+| Item has `children` | `"group"` |
+| All other items | `"page"` |
+
+### Return value
+
+```typescript
+{
+  data: Ref<NavigationItem[]> // reactive; updates when content changes
+}
+```
+
+### Usage
+
+```typescript
+// In a Vue component or page
+const { data: navigationData } = await useNavigation();
+```
+
+`data` is a reactive ref. The composable calls `queryCollectionNavigation("content", [])` via `useAsyncData`, so it participates in Nuxt's SSR data-fetching and hydration lifecycle.
+
+---
+
+## useConfig
+
+**File:** `app/composables/useUserConfig.ts`
+
+Manages user-specific preferences that persist across sessions using a cookie. The composable is created with `createSharedComposable`, which means all components share the same reactive state — updating the layout in one component updates it everywhere.
+
+### IUserConfig type
+
+```typescript
+export type Layout = "fixed" | "full";
+export type PackageManager = "pnpm" | "npm" | "yarn" | "bun";
+export type InstallationType = "cli" | "manual";
+
+export type IUserConfig = {
+  layout: Layout;
+  packageManager: PackageManager;
+  installationType: InstallationType;
+};
+```
+
+### Defaults
+
+```typescript
+{
+  layout: "fixed",
+  packageManager: "pnpm",
+  installationType: "cli",
+}
+```
+
+### Cookie details
+
+| Setting | Value |
+| --- | --- |
+| Cookie name | `user-config` |
+| Path | `/` |
+| Max age | 31,536,000 seconds (1 year) |
+| SameSite | `lax` |
+
+### Return value
+
+```typescript
+{
+  config: CookieRef<IUserConfig>, // reactive config object
+  isLayoutFull: ComputedRef<boolean>, // true when layout === "full"
+}
+```
+
+### Side effects
+
+Whenever `config.value.layout` changes on the client, the composable removes all `layout-*` classes from `document.documentElement` and adds `layout-{newValue}`. This lets you target layouts with CSS:
+
+```css
+:root.layout-full .container {
+  max-width: 100%;
+}
+```
+
+### Usage
+
+```typescript
+const { config, isLayoutFull } = useConfig();
+
+// Change layout
+config.value.layout = "full";
+
+// Change package manager preference
+config.value.packageManager = "yarn";
+```
+
+---
+
+## useColors
+
+**File:** `app/composables/useColor.ts`
+
+Manages the user's preferred color format and tracks the last color value they copied to the clipboard. Persisted via cookie.
+
+### ColorFormat type
+
+Imported from `@/lib/colors`. Accepted values:
+
+```typescript
+type ColorFormat = "hsl" | "rgb" | "hex" | "oklch";
+```
+
+### Cookie details
+
+| Setting | Value |
+| --- | --- |
+| Cookie name | `color_config` |
+| Default format | `"hsl"` |
+| Default lastCopied | `""` |
+
+### Return value
+
+```typescript
+{
+  isLoading: ComputedRef<boolean>,  // true until the component is mounted (prevents SSR hydration issues)
+  format: ComputedRef<ColorFormat>, // current color format preference
+  lastCopied: ComputedRef<string>,  // last color value copied to clipboard
+  setFormat: (format: ColorFormat) => void,
+  setLastCopied: (color: string) => void,
+}
+```
+
+### Usage
+
+```typescript
+const { format, lastCopied, setFormat, setLastCopied, isLoading } = useColors();
+
+// Change format to hex
+setFormat("hex");
+
+// Record a copied value
+setLastCopied("#3b82f6");
+```
+
+<Note>`isLoading` is `true` during SSR and until the component mounts on the client. Guard any clipboard or DOM operations behind `!isLoading.value`.</Note>
+
+---
+
+## useIsMac
+
+**File:** `app/composables/useIsMac.ts`
+
+Detects whether the current user is on macOS. Initialized to `false` to avoid SSR hydration mismatches — the actual platform check runs only after the component mounts.
+
+### Return value
+
+```typescript
+Ref<boolean> // true on macOS, false on all other platforms
+```
+
+### Platform detection logic
+
+The composable checks the following properties in order, falling back to the next if the previous is unavailable:
+
+1. `navigator.userAgentData.platform` (modern browsers)
+2. `navigator.platform` (legacy browsers)
+3. `navigator.userAgent` (fallback string)
+
+A platform string is considered macOS if it contains `"MAC"` (case-insensitive).
+
+### Usage
+
+```typescript
+const isMac = useIsMac();
+
+// In a template
+// Press {{ isMac ? '⌘' : 'Ctrl' }} K to open search
+```
+
+```vue
+<template>
+  <kbd>{{ isMac ? '⌘' : 'Ctrl' }} K</kbd>
+</template>
+
+<script setup lang="ts">
+const isMac = useIsMac();
+</script>
+```
+
+---
+
+## useSearch
+
+**File:** `app/composables/useSearch.ts`
+
+Provides full-text search over documentation content. Queries the `/api/search` endpoint with a 300 ms debounce and caches results in a 24-hour TTL in-memory cache. The cache is automatically invalidated when the docs version changes.
+
+### SearchResult type
+
+```typescript
+export type SearchResult = {
+  title: string;
+  description?: string;
+  path: string;
+  body?: string;
+  excerpt?: string;
+};
+```
+
+### Cache behavior
+
+Search results for each unique query string are cached for **24 hours** using a custom `TtlCache` class. Before every search, the composable fetches `/api/docs-version` and clears the cache if the version has changed since the last request.
+
+### Return value
+
+```typescript
+{
+  searchQuery: Ref<string>,             // bind to a search input
+  debouncedQuery: Ref<string>,          // 300 ms debounced version of searchQuery
+  isSearching: Ref<boolean>,            // true while a network request is in flight
+  searchResults: Ref<SearchResult[]>,   // current results, updated automatically
+  performSearch: (query: string) => Promise<SearchResult[]>, // manual trigger
+  reloadSearch: (query: string) => Promise<SearchResult[]>,  // bypass cache
+  deleteSearchCache: (query: string) => void,                // remove one cache entry
+  clearSearchCache: () => void,                              // clear entire cache
+}
+```
+
+### Usage
+
+```typescript
+const {
+  searchQuery,
+  isSearching,
+  searchResults,
+} = useSearch();
+
+// Bind searchQuery to an <input> — results update automatically after 300 ms
+```
+
+```vue
+<template>
+  <input v-model="searchQuery" placeholder="Search docs..." />
+  <div v-if="isSearching">Searching...</div>
+  <ul>
+    <li v-for="result in searchResults" :key="result.path">
+      <a :href="result.path">{{ result.title }}</a>
+    </li>
+  </ul>
+</template>
+
+<script setup lang="ts">
+const { searchQuery, isSearching, searchResults } = useSearch();
+</script>
+```
+
+<Tip>Call `clearSearchCache()` after publishing a content update to ensure users immediately see fresh results rather than 24-hour-old cached data.</Tip>

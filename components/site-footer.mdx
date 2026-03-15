@@ -1,0 +1,79 @@
+---
+title: SiteFooter
+description: The site-wide footer that renders at the bottom of every page with copyright text.
+---
+
+`SiteFooter` is a minimal footer component that sits at the bottom of every page. It displays copyright text and its height is governed by the `--footer-height` CSS variable defined in `SiteBody`.
+
+**File:** `app/components/SiteFooter.vue`
+
+## Props
+
+`SiteFooter` accepts no props and uses no slots. It renders static copyright text.
+
+## Usage
+
+Place `SiteFooter` at the bottom of your root layout, inside `SiteBody`:
+
+```vue
+<template>
+  <SiteBody>
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+  </SiteBody>
+</template>
+```
+
+## Styling
+
+The footer's height is controlled by the `--footer-height` CSS variable:
+
+| Breakpoint | Height |
+|---|---|
+| Default (mobile) | `calc(var(--spacing) * 14)` |
+| `xl` and wider | `calc(var(--spacing) * 24)` |
+
+These values are set in `SiteBody.vue` and apply automatically.
+
+The footer background adapts to the body context:
+- Default: inherits the page background.
+- When a `.section-soft` ancestor is present (e.g., landing pages): `bg-surface/40`.
+- Dark mode: transparent background.
+- At the `3xl:fixed` breakpoint: transparent background.
+
+## Customization
+
+To change the footer content, edit `app/components/SiteFooter.vue` directly:
+
+```vue
+<template>
+  <footer>
+    <div class="container-wrapper px-4 xl:px-6">
+      <div class="flex h-(--footer-height) items-center justify-between">
+        <div class="w-full text-center text-xs text-muted-foreground">
+          <span>&copy; Your Company Name</span>
+          <!-- Add links, social icons, or additional columns here -->
+        </div>
+      </div>
+    </div>
+  </footer>
+</template>
+```
+
+<Tip>
+  The footer height is taller on `xl` screens to create breathing room at the bottom of long documentation pages. Adjust the multipliers in `SiteBody.vue` if you need a different height.
+</Tip>
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="SiteBody" href="/components/site-body">
+    Defines the `--footer-height` CSS variable consumed by this component.
+  </Card>
+  <Card title="SiteHeader" href="/components/site-header">
+    The top navigation bar paired with SiteFooter in the root layout.
+  </Card>
+</CardGroup>

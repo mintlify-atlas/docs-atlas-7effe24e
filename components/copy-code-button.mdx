@@ -1,0 +1,72 @@
+---
+title: CopyCodeButton
+description: A responsive button that opens a drawer on mobile or a dialog on desktop to display and copy the current theme's CSS configuration.
+---
+
+`CopyCodeButton` surfaces the active shadcn-vue theme CSS so users can copy it into their project. On small screens it opens a bottom `Drawer`; on larger screens it opens a centered `Dialog`. The displayed code is generated from `useConfig()` and rendered by `CustomizerCode`.
+
+## File location
+
+`app/components/CopyCodeButton.vue`
+
+## Usage
+
+```vue
+<template>
+  <CopyCodeButton />
+</template>
+```
+
+With a custom size:
+
+```vue
+<template>
+  <CopyCodeButton size="sm" />
+</template>
+```
+
+## Props
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes applied to both the mobile `DrawerTrigger` button and the desktop `DialogTrigger` button via `cn()`.
+</ParamField>
+
+<ParamField path="size" type="ButtonVariants['size']">
+  Button size variant passed to the desktop dialog trigger. Common values: `"sm"`, `"default"`, `"lg"`, `"icon"`, `"icon-sm"`. When set to `"icon-sm"`, the "Copy Code" label is visually hidden (`sr-only`) and only the icon is shown.
+</ParamField>
+
+## Responsive behavior
+
+| Viewport | UI | Trigger visibility |
+| --- | --- | --- |
+| `< sm` (mobile) | Bottom `Drawer` | `sm:hidden` — visible only on mobile |
+| `≥ sm` (desktop) | Centered `Dialog` | `hidden sm:flex` — hidden on mobile |
+
+<Note>
+  `inheritAttrs` is set to `false` on this component. Extra attributes passed by the parent are forwarded manually via `v-bind="$attrs"` to keep both triggers in sync.
+</Note>
+
+## Internal dependencies
+
+- **`useConfig()`** — provides `config.activeTheme`, which determines the theme name shown in the drawer/dialog title and passed to `CustomizerCode`.
+- **`CustomizerCode`** — renders the CSS snippet for the given theme name (desktop dialog only).
+
+## Example: toolbar integration
+
+```vue
+<template>
+  <div class="flex items-center gap-2">
+    <ModeSwitcher />
+    <CopyCodeButton size="sm" />
+  </div>
+</template>
+```
+
+## Example: icon-only variant
+
+```vue
+<template>
+  <!-- Shows only the CopyIcon; "Copy Code" text is sr-only -->
+  <CopyCodeButton size="icon-sm" class="ml-auto" />
+</template>
+```

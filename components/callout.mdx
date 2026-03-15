@@ -1,0 +1,167 @@
+---
+title: Callout
+description: Display styled alert boxes for important information, warnings, tips, and more in your documentation.
+---
+
+The `Callout` component renders a visually distinct alert box with an icon, optional title, and body content. It maps to the MDC `::callout` directive and supports eight semantic type variants, each with its own color scheme and icon from `lucide-vue-next`.
+
+## Usage
+
+Use the MDC directive syntax in any Markdown or MDX file:
+
+```md
+::callout{type="info"}
+This is an informational callout.
+::
+```
+
+Or import the Vue component directly:
+
+```vue
+<script setup lang="ts">
+import { Callout } from '@/components/content/Callout'
+</script>
+
+<template>
+  <Callout type="info">
+    This is an info callout.
+  </Callout>
+</template>
+```
+
+## Examples
+
+### Default
+
+```md
+::callout
+A neutral callout with a slate color scheme.
+::
+```
+
+### Info
+
+```md
+::callout{type="info"}
+Useful context, prerequisites, or background information.
+::
+```
+
+### Warning
+
+```md
+::callout{type="warning"}
+Potentially destructive actions or important caveats.
+::
+```
+
+### Error
+
+```md
+::callout{type="error"}
+Something went wrong or an invalid state was reached.
+::
+```
+
+### Success
+
+```md
+::callout{type="success"}
+Action completed successfully.
+::
+```
+
+### Note
+
+```md
+::callout{type="note"}
+Supplementary information worth highlighting.
+::
+```
+
+### Tip
+
+```md
+::callout{type="tip"}
+A recommendation or best practice.
+::
+```
+
+### Danger
+
+```md
+::callout{type="danger"}
+Critical warning about data loss or irreversible changes.
+::
+```
+
+### With title
+
+Add a bold title above the body content using the `title` prop:
+
+```md
+::callout{type="info" title="Important Notice"}
+This callout has a title displayed above the body text.
+::
+```
+
+Vue syntax:
+
+```vue
+<Callout type="info" title="Important Notice">
+  This callout has a title displayed above the body text.
+</Callout>
+```
+
+### Without icon
+
+Set `icon` to `false` to suppress the leading icon:
+
+```md
+::callout{type="info" :icon="false"}
+This callout has no icon.
+::
+```
+
+Vue syntax:
+
+```vue
+<Callout type="info" :icon="false">
+  This callout has no icon.
+</Callout>
+```
+
+## Type variants
+
+Each type maps to a specific color palette and Lucide icon:
+
+| Type | Icon | Color |
+|---|---|---|
+| `default` | `InfoIcon` | Slate |
+| `info` | `InfoIcon` | Blue |
+| `warning` | `AlertTriangleIcon` | Amber |
+| `error` | `AlertCircleIcon` | Red |
+| `success` | `CheckCircleIcon` | Emerald |
+| `note` | `NotebookPen` | Purple |
+| `tip` | `LightbulbIcon` | Emerald |
+| `danger` | `BugIcon` | Rose |
+
+## API reference
+
+### Props
+
+<ParamField path="type" type="string" default="default">
+  The semantic variant of the callout. One of: `default`, `info`, `warning`, `error`, `success`, `note`, `tip`, `danger`. Controls the color scheme and default icon.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Optional title displayed above the body content in bold semibold text.
+</ParamField>
+
+<ParamField path="icon" type="boolean" default="true">
+  Whether to render the leading icon. Set to `false` to suppress the icon entirely.
+</ParamField>
+
+<ParamField path="class" type="string">
+  Additional CSS classes applied to the root `Alert` wrapper element.
+</ParamField>

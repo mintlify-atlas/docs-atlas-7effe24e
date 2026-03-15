@@ -1,97 +1,84 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "shadcn-docs-template"
+description: "A production-ready documentation site template built with Nuxt 4, shadcn-vue, and Tailwind CSS 4."
 ---
 
-## Setting up
+Build beautiful documentation sites with the same design language as shadcn — fast, accessible, and fully customizable out of the box.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/getting-started/installation">
+    Clone the template and start your dev server in under 2 minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/getting-started/quickstart">
+    Configure your site and publish your first documentation page.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Customization" icon="palette" href="/customization/overview">
+    Tailor the site config, navigation, and layout to match your brand.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Components" icon="blocks" href="/components/callout">
+    Explore the full library of MDC and layout components.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Why shadcn-docs-template?
 
-Everything you need to create world-class documentation.
+shadcn-docs-template gives you a polished documentation site without the setup overhead. It is built on the same component system that ships with [shadcn-vue](https://www.shadcn-vue.com), so every element — from buttons to code blocks — matches the design language developers already know.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Nuxt 4 & Nuxt Content 3" icon="layer-group">
+    File-based MDC (Markdown Components) routing with ISR caching for lightning-fast page loads.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="shadcn-vue components" icon="component">
+    Beautifully designed, accessible Vue components ready to drop into any page.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Tailwind CSS 4" icon="wind">
+    Utility-first styling with the latest Tailwind features and full dark-mode support.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Command palette search" icon="search">
+    Integrated ⌘K / Ctrl+K search across all documentation pages out of the box.
   </Card>
-</Columns>
+  <Card title="Dark mode" icon="moon">
+    Built-in light/dark theme switching via `@nuxtjs/color-mode` with zero configuration.
+  </Card>
+  <Card title="OG image generation" icon="image">
+    Automatic Open Graph social preview images powered by `nuxt-og-image`.
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Tech stack
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+shadcn-docs-template is built on a modern, well-maintained open-source stack:
+
+| Technology | Role |
+|---|---|
+| [Nuxt 4](https://nuxt.com) | Full-stack Vue framework and build system |
+| [Nuxt Content 3](https://content.nuxt.com) | File-based MDC content layer with SQLite |
+| [shadcn-vue](https://www.shadcn-vue.com) | Accessible, unstyled-then-styled UI components |
+| [Tailwind CSS 4](https://tailwindcss.com) | Utility-first CSS framework |
+| [Lucide Vue Next](https://lucide.dev) | Icon library used throughout the template |
+| [nuxt-shiki](https://github.com/pi0/nuxt-shiki) | Syntax highlighting for code blocks |
+| [nuxt-og-image](https://nuxtseo.com/og-image) | Automatic social preview image generation |
+
+## Get started
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/hetari/shadcn-docs-template.git my-docs
+    cd my-docs
+    bun install
+    ```
+  </Step>
+  <Step title="Configure your site">
+    Edit `app/lib/siteConfig.ts` to set your project name, URL, and GitHub links.
+  </Step>
+  <Step title="Start the dev server">
+    ```bash
+    bun dev
+    ```
+    Open [http://localhost:3000](http://localhost:3000) to preview your documentation site.
+  </Step>
+  <Step title="Write your docs">
+    Add `.md` files under `content/docs/` and they automatically appear in the sidebar.
+  </Step>
+</Steps>

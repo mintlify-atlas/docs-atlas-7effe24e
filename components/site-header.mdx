@@ -1,0 +1,116 @@
+---
+title: SiteHeader
+description: The top navigation bar rendered on every page, containing the logo, desktop navigation, command palette search, GitHub link, layout toggle, and theme switcher.
+---
+
+`SiteHeader` is the sticky top navigation bar that appears on every page of your documentation site. It composes multiple child components — `MainNav`, `MobileNav`, `CommandMenu`, `GitHubLink`, `SiteConfig`, and `ModeSwitcher` — into a single cohesive header.
+
+**File:** `app/components/SiteHeader.vue`
+
+## Props
+
+`SiteHeader` accepts no props. It resolves all data internally.
+
+| Source | What it provides |
+|---|---|
+| `useNavigation()` | Full content navigation tree passed to `MobileNav` and `CommandMenu` |
+| `MAIN_NAVIGATION` from `app/lib/navigation.ts` | Top-level nav links passed to `MainNav` and `MobileNav` |
+| `siteConfig` from `app/lib/siteConfig.ts` | Site name used as the logo `aria-label` |
+
+## Usage
+
+The component is used directly in the root layout with no configuration required:
+
+```vue
+<template>
+  <SiteBody>
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+  </SiteBody>
+</template>
+```
+
+## Internal structure
+
+The header renders differently at mobile and desktop breakpoints:
+
+```vue
+<template>
+  <header class="sticky top-0 z-50 w-full bg-background">
+    <div class="container-wrapper">
+      <div class="flex h-(--header-height) items-center">
+        <!-- Mobile only -->
+        <MobileNav :tree="data" :items="MAIN_NAVIGATION" class="flex lg:hidden" />
+
+        <!-- Desktop only: logo -->
+        <Button as-child variant="ghost" size="icon" class="hidden lg:flex">
+          <NuxtLink to="/">
+            <img src="/logo.svg" class="size-5" alt="Logo" />
+          </NuxtLink>
+        </Button>
+
+        <!-- Desktop only: nav links -->
+        <MainNav :items="MAIN_NAVIGATION" class="hidden lg:flex" />
+
+        <!-- Right side: search, GitHub, layout toggle, theme -->
+        <div class="ml-auto flex items-center gap-2">
+          <CommandMenu :tree="docData" :nav-items="MAIN_NAVIGATION" />
+          <GitHubLink />
+          <SiteConfig class="hidden 3xl:flex" />
+          <ModeSwitcher />
+        </div>
+      </div>
+    </div>
+  </header>
+</template>
+```
+
+<Note>
+  `SiteConfig` (the layout toggle button) is only visible at the `3xl` breakpoint and wider. At narrower viewports the toggle is hidden but users can still change layout through other means.
+</Note>
+
+## Customization
+
+### Navigation links
+
+Edit `MAIN_NAVIGATION` in `app/lib/navigation.ts` to add, remove, or reorder header links:
+
+```typescript
+// app/lib/navigation.ts
+export const MAIN_NAVIGATION: NavItem[] = [
+  { href: "/docs/getting-started/introduction", name: "Docs" },
+  { href: "/blog", name: "Blog" },
+];
+```
+
+### Logo
+
+Replace `public/logo.svg` with your own SVG. To change the image source, edit `SiteHeader.vue`:
+
+```vue
+<img src="/your-logo.svg" class="size-5" alt="Logo" />
+```
+
+### Positioning and height
+
+The header uses `sticky top-0 z-50` positioning and respects the `--header-height` CSS variable set by `SiteBody`. Adjust the spacing multiplier in `SiteBody.vue` to change the header height across the entire layout.
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="MainNav" href="/components/main-nav">
+    Desktop horizontal navigation rendered inside the header.
+  </Card>
+  <Card title="MobileNav" href="/components/mobile-nav">
+    Hamburger menu shown on mobile devices.
+  </Card>
+  <Card title="SiteConfig" href="/components/site-config">
+    Layout width toggle button in the header.
+  </Card>
+  <Card title="SiteBody" href="/components/site-body">
+    Root wrapper that defines the `--header-height` CSS variable.
+  </Card>
+</CardGroup>

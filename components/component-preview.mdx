@@ -1,0 +1,144 @@
+---
+title: ComponentPreview
+description: Embed interactive Vue component previews with source code in your documentation pages.
+---
+
+The `ComponentPreview` component is an MDC directive that renders a live Vue component alongside its source code in a tabbed interface. It automatically resolves components from the `demo/` and `ui/` directories, making it easy to document components with interactive examples.
+
+## Usage
+
+Use the `::component-preview` MDC directive in any Markdown file:
+
+```md
+::component-preview
+---
+name: ButtonDemo
+description: A basic button example
+align: center
+---
+::
+```
+
+Or use the inline shorthand syntax for simpler cases:
+
+```md
+::component-preview{name="ButtonDemo" align="end"}
+```
+
+## Examples
+
+### Basic preview
+
+```md
+::component-preview
+---
+name: ButtonDemo
+---
+::
+```
+
+### With description
+
+```md
+::component-preview
+---
+name: ButtonDemo
+description: A primary button with default styles
+---
+::
+```
+
+### With alignment
+
+Control where the rendered component is positioned inside the preview box:
+
+```md
+::component-preview
+---
+name: AvatarDemo
+align: start
+---
+::
+```
+
+### Hide code tab
+
+Show only the interactive preview without the source code tab:
+
+```md
+::component-preview
+---
+name: ButtonDemo
+hideCode: true
+---
+::
+```
+
+## How it works
+
+The `ComponentPreview` component uses `import.meta.glob` to lazily load Vue components at build time. When a `name` is provided, it attempts to resolve the component in this order:
+
+1. `components/demo/ComponentName.vue`
+2. `components/demo/ComponentName/index.vue`
+3. `components/ui/componentname/ComponentName.vue`
+4. `components/ui/ComponentName.vue`
+
+If no match is found, a placeholder message is shown indicating where the component was expected.
+
+<Note>
+Component resolution is case-sensitive for the `demo/` paths. For `ui/` paths, the directory segment is lowercased but the filename preserves original casing.
+</Note>
+
+## Creating demo components
+
+Create a `.vue` file inside `app/components/demo/` and reference it by name:
+
+```vue
+<!-- app/components/demo/MyComponentDemo.vue -->
+<template>
+  <div>
+    <MyComponent />
+  </div>
+</template>
+```
+
+Then reference it in your documentation:
+
+```md
+::component-preview
+---
+name: MyComponentDemo
+---
+::
+```
+
+## Best practices
+
+- **Use descriptive names**: Name demo components clearly, such as `ButtonDemo` or `ButtonWithIconDemo`, so their purpose is obvious from the filename.
+- **One feature per demo**: Each demo component should demonstrate a single variant or behavior. Create separate components for each meaningful state.
+- **Add descriptions**: Use the `description` prop to explain what a specific demo is showcasing.
+- **Organize by component**: Group all demo variants for a component in your documentation section rather than scattering them across pages.
+
+## API reference
+
+### Props
+
+<ParamField path="name" type="string" required>
+  The name of the component to resolve and render. Matched against `demo/` and `ui/` directories in resolution order.
+</ParamField>
+
+<ParamField path="align" type="string" default="center">
+  Alignment of the rendered component inside the preview box. One of: `center`, `start`, `end`.
+</ParamField>
+
+<ParamField path="description" type="string">
+  An optional short description displayed alongside the preview.
+</ParamField>
+
+<ParamField path="hideCode" type="boolean" default="false">
+  When `true`, hides the "Code" tab and source code viewer, showing only the interactive preview.
+</ParamField>
+
+<ParamField path="class" type="string">
+  Additional CSS classes applied to the root wrapper element.
+</ParamField>

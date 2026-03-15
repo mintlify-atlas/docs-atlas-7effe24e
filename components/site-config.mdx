@@ -1,0 +1,72 @@
+---
+title: SiteConfig
+description: An icon button that toggles between fixed-width and full-width content layouts, persisting the user's preference in a cookie.
+---
+
+`SiteConfig` renders a single icon button that switches the site layout between a constrained fixed width and a full viewport width. The selected layout is persisted across page loads using a cookie via the `useConfig()` composable.
+
+**File:** `app/components/SiteConfig.vue`
+
+## Props
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes applied to the button element. Useful for controlling visibility at specific breakpoints.
+</ParamField>
+
+## Usage
+
+`SiteConfig` is included inside `SiteHeader` and is hidden below the `3xl` breakpoint by default:
+
+```vue
+<!-- Inside SiteHeader.vue -->
+<SiteConfig class="hidden 3xl:flex" />
+```
+
+You can render it standalone anywhere in your layout:
+
+```vue
+<template>
+  <SiteConfig />
+</template>
+```
+
+## Behavior
+
+Each click cycles through the two layout modes:
+
+| Current layout | After click |
+|---|---|
+| `fixed` | `full` |
+| `full` | `fixed` |
+
+The new value is written to the `user-config` cookie via `useConfig()` so the preference survives navigation and browser refresh.
+
+## Layout classes
+
+The selected layout is applied as a class on `document.documentElement`, which you can target in your CSS:
+
+```css
+/* Layout-specific overrides */
+.layout-fixed .container-wrapper {
+  max-width: 90rem; /* constrain to a fixed maximum width */
+}
+
+.layout-full .container-wrapper {
+  max-width: 100%; /* stretch to fill the viewport */
+}
+```
+
+<Note>
+  The template ships with `layout-fixed` as the default. The `3xl:fixed:` responsive variant used throughout the template's Tailwind classes targets elements specifically when the `layout-fixed` class is active at the `3xl` breakpoint.
+</Note>
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="SiteHeader" href="/components/site-header">
+    SiteConfig is rendered inside the header's right-side utility row.
+  </Card>
+  <Card title="SiteBody" href="/components/site-body">
+    Root wrapper whose child classes react to the layout toggle.
+  </Card>
+</CardGroup>

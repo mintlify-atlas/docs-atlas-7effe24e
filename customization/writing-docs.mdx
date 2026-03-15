@@ -1,0 +1,197 @@
+---
+title: Writing docs
+description: How to create, structure, and enhance documentation pages in the shadcn-docs-template content directory.
+---
+
+Documentation pages are plain Markdown files stored in `content/docs/`. This guide covers file location, frontmatter, ordering conventions, and the full range of syntax available.
+
+## File location
+
+All documentation lives under `content/docs/`. The directory structure maps directly to URL paths:
+
+| File path | URL |
+| --- | --- |
+| `content/docs/my-page.md` | `/docs/my-page` |
+| `content/docs/category/my-page.md` | `/docs/category/my-page` |
+| `content/docs/1.getting-started/1.intro.md` | `/docs/getting-started/intro` |
+
+Number prefixes (`1.`, `2.`) are stripped from the URL but control the order in the sidebar.
+
+## File naming conventions
+
+- Use lowercase with hyphens: `getting-started.md`
+- Prefix files or folders with numbers to set sidebar order: `1.introduction.md`, `2.setup.md`
+- Group related pages in subdirectories: `content/docs/1.getting-started/`
+- Keep names descriptive and concise
+
+## Frontmatter
+
+Every documentation file should start with a YAML frontmatter block.
+
+```yaml
+---
+title: My Page Title
+description: A brief description of what this page covers.
+navigation:
+  icon: rocket         # Optional: Lucide icon name for the sidebar
+links:
+  doc: https://external-docs.com   # Optional: badge linking to external docs
+  api: https://api-reference.com   # Optional: badge linking to an API reference
+---
+```
+
+### Frontmatter fields
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `title` | Yes | Page title. Rendered as the main `<h1>` and shown in the sidebar. |
+| `description` | Recommended | Subtitle displayed below the title. Also used for SEO meta tags. |
+| `navigation.icon` | No | A [Lucide](https://lucide.dev/icons) icon name displayed next to the page title in the sidebar. |
+| `links.doc` | No | Badge rendered at the top of the page linking to external documentation. |
+| `links.api` | No | Badge rendered at the top of the page linking to an API reference. |
+
+## Folder ordering
+
+Prefix both files and folders with a number followed by a period to control their position in the sidebar. Numbers are stripped from the rendered URL.
+
+```
+content/docs/
+├── 1.getting-started/
+│   ├── 1.introduction.md    → /docs/getting-started/introduction
+│   ├── 2.installation.md    → /docs/getting-started/installation
+│   └── 3.configuration.md   → /docs/getting-started/configuration
+└── 2.customization/
+    ├── 1.overview.md        → /docs/customization/overview
+    └── 2.navigation.md      → /docs/customization/navigation
+```
+
+## Markdown basics
+
+```markdown
+# Heading 1
+## Heading 2
+### Heading 3
+
+**Bold text**
+*Italic text*
+~~Strikethrough~~
+
+[Link text](https://example.com)
+
+- Unordered list item
+- Another item
+
+1. Numbered list item
+2. Another item
+
+> Blockquote
+```
+
+## Code blocks
+
+Always specify a language identifier after the opening fence. This enables syntax highlighting.
+
+For Vue components:
+
+```vue
+<template>
+  <div>Hello World</div>
+</template>
+```
+
+For TypeScript:
+
+```typescript
+const greeting = "Hello World";
+```
+
+For shell commands:
+
+```bash
+npm install my-package
+```
+
+<Warning>Code blocks without a language tag will not receive syntax highlighting. Always include a language identifier such as `vue`, `typescript`, `bash`, `yaml`, or `json`.</Warning>
+
+## Tables
+
+Use pipe syntax to create tables. Include a separator row with hyphens after the header.
+
+```markdown
+| Column 1 | Column 2 | Column 3 |
+| --- | --- | --- |
+| Value 1  | Value 2  | Value 3  |
+| Value 4  | Value 5  | Value 6  |
+```
+
+## Callouts
+
+Use the `::callout` MDC component to highlight important information. The `type` prop controls the color and icon.
+
+```markdown
+::callout{type="note"}
+Supplementary information, safe to skip.
+::
+
+::callout{type="tip"}
+A recommendation or best practice.
+::
+
+::callout{type="warning"}
+A potentially destructive action or important caveat.
+::
+
+::callout{type="danger"}
+Critical information about data loss or breaking changes.
+::
+```
+
+## Keyboard shortcuts
+
+Use the `:ContentKbd[]` inline component to render styled keyboard shortcut badges.
+
+```markdown
+Press :ContentKbd[⌘ K] to open the command menu.
+Press :ContentKbd[Ctrl K] on Windows or Linux.
+Press :ContentKbd[Enter] to confirm.
+```
+
+<Tip>Combine `ContentKbd` with `useIsMac()` in Vue components to show the correct shortcut for the user's platform.</Tip>
+
+## Component previews
+
+Embed interactive component demos using the `::component-preview` MDC component.
+
+```markdown
+::component-preview
+---
+name: ButtonDemo
+description: A basic button example.
+align: center
+---
+::
+```
+
+To show only the source code without a live preview, use `::component-source`:
+
+```markdown
+::component-source
+---
+name: Input
+title: components/ui/input/Input.vue
+---
+::
+```
+
+For a full reference of all available MDC components, see the [MDC components](/customization/mdc-components) guide.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="MDC components" icon="puzzle-piece" href="/customization/mdc-components">
+    Full reference for ComponentPreview, ComponentSource, Callout, Steps, DocTabs, and ContentKbd.
+  </Card>
+  <Card title="Navigation" icon="map" href="/customization/navigation">
+    Control which pages and sections appear in the sidebar and header.
+  </Card>
+</CardGroup>

@@ -1,0 +1,109 @@
+---
+title: CopyButton
+description: An icon button that copies a text value to the clipboard and provides visual confirmation via an animated icon swap and tooltip.
+---
+
+`CopyButton` wraps VueUse's `useClipboard` composable in a self-contained button with tooltip feedback. When clicked, the icon transitions from `Copy` to `Check` and the tooltip label changes to "Copied" — both reverting automatically after a short delay.
+
+## File location
+
+`app/components/CopyButton.vue`
+
+## Usage
+
+```vue
+<template>
+  <div class="relative">
+    <pre>npm install shadcn-vue</pre>
+    <CopyButton value="npm install shadcn-vue" />
+  </div>
+</template>
+```
+
+## Props
+
+<ParamField path="value" type="string" default="">
+  The text string that will be written to the clipboard when the button is clicked. Reactive — if the source string changes while the component is mounted, the new value is used on the next click.
+</ParamField>
+
+<ParamField path="tooltip" type="string" default="Copy to Clipboard">
+  Label shown in the tooltip before copying. Automatically switches to `"Copied"` immediately after a successful copy, then reverts.
+</ParamField>
+
+<ParamField path="variant" type="string" default="ghost">
+  shadcn-vue button variant. Controls background, border, and hover treatment. Common values: `ghost`, `outline`, `secondary`.
+</ParamField>
+
+<ParamField path="class" type="string">
+  Additional CSS classes merged onto the button element via `cn()`. Useful for overriding positioning or size.
+</ParamField>
+
+## Default positioning
+
+The button is absolutely positioned at `top-3 right-2` with `z-10` by default, matching the overlay position used inside code blocks:
+
+```
+absolute top-3 right-2 z-10 size-7 bg-code hover:opacity-100 focus-visible:opacity-100
+```
+
+If you are placing the button outside a code block, override the position classes with the `class` prop:
+
+```vue
+<template>
+  <div class="flex items-center gap-2">
+    <span>sk-proj-abc123</span>
+    <CopyButton
+      value="sk-proj-abc123"
+      tooltip="Copy API key"
+      class="relative top-auto right-auto"
+    />
+  </div>
+</template>
+```
+
+## Examples
+
+### Inside a code block
+
+```vue
+<template>
+  <div class="relative">
+    <pre class="bg-code p-4 rounded-lg"><code>{{ snippet }}</code></pre>
+    <CopyButton :value="snippet" />
+  </div>
+</template>
+```
+
+### Custom tooltip and variant
+
+```vue
+<template>
+  <CopyButton
+    value="SOME_SECRET_VALUE"
+    tooltip="Copy secret"
+    variant="outline"
+  />
+</template>
+```
+
+### Multiple copy targets
+
+```vue
+<template>
+  <div v-for="item in items" :key="item.id" class="relative flex items-center gap-2 p-2">
+    <code>{{ item.token }}</code>
+    <CopyButton
+      :value="item.token"
+      :tooltip="`Copy ${item.label}`"
+      class="relative top-auto right-auto"
+    />
+  </div>
+</template>
+```
+
+## Behavior notes
+
+- Uses `useClipboard({ source: value })` from VueUse. The `copied` state automatically resets after the composable's default timeout.
+- The button carries `data-slot="copy-button"` for targeting in CSS or tests.
+- Screen readers receive an `sr-only` "Copy" label.
+- `$attrs` are forwarded to the underlying `<button>` element, so standard HTML attributes (`aria-label`, `disabled`, etc.) work as expected.

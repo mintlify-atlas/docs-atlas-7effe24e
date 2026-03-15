@@ -1,0 +1,116 @@
+---
+title: LucideIcon
+description: A dynamic wrapper component that resolves any Lucide icon by name at runtime, supporting kebab-case, PascalCase, and prefixed naming conventions.
+---
+
+`LucideIcon` accepts an icon name as a string and renders the corresponding component from `lucide-vue-next`. This is useful when icon names come from dynamic sources such as CMS frontmatter, configuration files, or user-supplied data where you cannot import the icon statically.
+
+## File location
+
+`app/components/LucideIcon.vue`
+
+## Usage
+
+```vue
+<template>
+  <!-- All three refer to the same icon -->
+  <LucideIcon name="home" />
+  <LucideIcon name="icon-home" />
+  <LucideIcon name="lucide:home" />
+</template>
+```
+
+## Props
+
+<ParamField path="name" type="string" required>
+  The Lucide icon identifier. Supports three naming conventions:
+
+  | Format | Example |
+  | --- | --- |
+  | Direct name (kebab-case or PascalCase) | `"arrow-left"`, `"ArrowLeft"` |
+  | `icon-` prefix | `"icon-arrow-left"` |
+  | `lucide:` prefix | `"lucide:arrow-left"` |
+
+  All formats are normalized to PascalCase before looking up the icon in the `lucide-vue-next` export map. If no matching icon is found, the component renders nothing.
+</ParamField>
+
+<ParamField path="class" type="string">
+  CSS classes forwarded directly to the rendered SVG element. Use Tailwind size utilities (`size-4`, `size-5`, etc.) or color utilities (`text-muted-foreground`) here.
+</ParamField>
+
+## Name resolution
+
+The component applies the following steps to the `name` prop:
+
+1. Strip the `lucide:` prefix if present.
+2. Strip the `icon-` prefix if present.
+3. Split on `-` and capitalize each segment, then join — converting `kebab-case` to `PascalCase`.
+4. Look up `LucideIcons[pascalName]`, then fall back to `LucideIcons[pascalName + 'Icon']`.
+5. If neither resolves, render nothing (no error is thrown).
+
+## Examples
+
+### Sidebar navigation icon
+
+```vue
+<script setup lang="ts">
+const navItems = [
+  { label: 'Home', icon: 'house', href: '/' },
+  { label: 'Settings', icon: 'lucide:settings', href: '/settings' },
+  { label: 'Users', icon: 'icon-users', href: '/users' },
+]
+</script>
+
+<template>
+  <nav>
+    <NuxtLink v-for="item in navItems" :key="item.href" :to="item.href">
+      <LucideIcon :name="item.icon" class="size-4" />
+      {{ item.label }}
+    </NuxtLink>
+  </nav>
+</template>
+```
+
+### Icon from page frontmatter
+
+```vue
+<script setup lang="ts">
+const { data: page } = await useAsyncData(() =>
+  queryCollection('docs').path(route.path).first()
+)
+</script>
+
+<template>
+  <div class="flex items-center gap-2">
+    <LucideIcon v-if="page.icon" :name="page.icon" class="size-5" />
+    <h1>{{ page.title }}</h1>
+  </div>
+</template>
+```
+
+### Dynamic icon list
+
+```vue
+<template>
+  <div v-for="icon in ['circle-check', 'circle-x', 'triangle-alert']" :key="icon">
+    <LucideIcon :name="icon" class="size-4" />
+  </div>
+</template>
+```
+
+## Frontmatter integration
+
+Set the `icon` field in your page frontmatter to control which icon appears in navigation and page headers:
+
+```yaml
+---
+title: Authentication
+icon: lock-keyhole
+---
+```
+
+The template's sidebar and breadcrumb components read this field and pass it directly to `LucideIcon`.
+
+<Warning>
+  `LucideIcon` imports the entire `lucide-vue-next` package at the module level (`import * as LucideIcons`). This is fine for documentation sites where tree-shaking is less critical, but avoid using it in performance-sensitive production applications where you should prefer direct static imports.
+</Warning>

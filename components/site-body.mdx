@@ -1,0 +1,88 @@
+---
+title: SiteBody
+description: The root content wrapper that sets global CSS variables for header and footer height, overscroll behavior, and text antialiasing.
+---
+
+`SiteBody` is the outermost wrapper component for the entire page. It establishes the CSS custom properties that `SiteHeader`, `SiteFooter`, `DocsSidebar`, and other layout components rely on for consistent sizing.
+
+**File:** `app/components/SiteBody.vue`
+
+## Props
+
+`SiteBody` accepts no props. It exposes a default slot for all page content.
+
+## Usage
+
+Wrap your entire layout in `SiteBody` at the root level:
+
+```vue
+<template>
+  <SiteBody>
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+  </SiteBody>
+</template>
+```
+
+## CSS variables
+
+`SiteBody` injects the following CSS custom properties onto its root `<div>`:
+
+| Variable | Value | Description |
+|---|---|---|
+| `--header-height` | `calc(var(--spacing) * 14)` | Height of the sticky site header |
+| `--footer-height` | `calc(var(--spacing) * 14)` | Footer height at mobile/default breakpoints |
+| `--footer-height` (xl) | `calc(var(--spacing) * 24)` | Footer height at the `xl` breakpoint and wider |
+
+These variables are consumed by:
+- `SiteHeader` — `h-(--header-height)` for the header row height.
+- `SiteFooter` — `h-(--footer-height)` for the footer row height.
+- `DocsSidebar` — `h-[calc(100svh-var(--footer-height)-4rem)]` for the sidebar's scrollable height.
+
+## Global styles applied
+
+In addition to CSS variables, `SiteBody` applies two utility classes to its root element:
+
+| Class | Effect |
+|---|---|
+| `overscroll-none` | Prevents the browser bounce/overscroll effect |
+| `antialiased` | Enables subpixel antialiasing for crisper text |
+
+## Customization
+
+To change the header or footer height across the whole site, update the spacing multipliers in `SiteBody.vue`:
+
+```vue
+<!-- app/components/SiteBody.vue -->
+<template>
+  <div
+    class="overscroll-none antialiased
+      [--header-height:calc(var(--spacing)*16)]
+      [--footer-height:calc(var(--spacing)*14)]
+      xl:[--footer-height:calc(var(--spacing)*28)]"
+  >
+    <slot />
+  </div>
+</template>
+```
+
+<Warning>
+  The `--header-height` and `--footer-height` values are referenced in multiple components. Changing them in `SiteBody.vue` updates all components simultaneously — you do not need to edit each component individually.
+</Warning>
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="SiteHeader" href="/components/site-header">
+    Consumes `--header-height` for its row height.
+  </Card>
+  <Card title="SiteFooter" href="/components/site-footer">
+    Consumes `--footer-height` for its row height.
+  </Card>
+  <Card title="DocsSidebar" href="/components/docs-sidebar">
+    Uses both variables to calculate its scrollable height.
+  </Card>
+</CardGroup>

@@ -1,0 +1,79 @@
+---
+title: DocsCopyPage
+description: A compound button that copies the current page's raw Markdown to the clipboard and provides links to open it in ChatGPT, Claude, or as a raw Markdown file.
+---
+
+`DocsCopyPage` renders a **Copy Page** button alongside a dropdown (desktop) or popover (mobile) menu with options to open the current page in external AI tools or view it as raw Markdown. It is designed to sit in the page header or table-of-contents panel next to the document being read.
+
+## File location
+
+`app/components/DocsCopyPage.vue`
+
+## Usage
+
+```vue
+<script setup lang="ts">
+import type { ContentCollectionItem } from '@nuxt/content'
+
+const { data: page } = await useAsyncData(() =>
+  queryCollection('docs').path(route.path).first()
+)
+</script>
+
+<template>
+  <DocsCopyPage :page="page" />
+</template>
+```
+
+## Props
+
+<ParamField path="page" type="ContentCollectionItem" required>
+  The Nuxt Content page object for the document currently being viewed. The component reads two fields:
+
+  - `page.rawbody` — the raw Markdown string written to the clipboard when **Copy Page** is clicked.
+  - `page.path` — used to construct the raw Markdown URL (`/raw{path}.md`) and the prompt URLs sent to ChatGPT and Claude.
+</ParamField>
+
+## Copy Page button
+
+Clicking **Copy Page** writes `page.rawbody` to the clipboard via VueUse's `useClipboard`. The button icon transitions from `Copy` to `Check` on success.
+
+## Dropdown / popover menu items
+
+| Item | Behavior |
+| --- | --- |
+| **View as Markdown** | Opens `{origin}/raw{page.path}.md` in a new tab |
+| **Open in ChatGPT** | Opens `https://chatgpt.com?q=<encoded prompt>` in a new tab |
+| **Open in Claude** | Opens `https://claude.ai/new?q=<encoded prompt>` in a new tab |
+
+The prompt sent to ChatGPT and Claude includes the full page URL and asks the model to help explain and debug the content:
+
+```
+I'm looking at this shadcn-vue documentation: {url}.
+Help me understand how to use it. Be ready to explain concepts,
+give examples, or help debug based on it.
+```
+
+## Responsive layout
+
+| Viewport | Secondary menu |
+| --- | --- |
+| `< sm` | `Popover` anchored to the chevron button |
+| `≥ sm` | `DropdownMenu` anchored to the chevron button |
+
+The **Copy Page** button and chevron are visually grouped inside a `bg-secondary` pill. A `Separator` between them disappears when the chevron is focused to avoid double-focus outlines.
+
+## Example: page header integration
+
+```vue
+<template>
+  <div class="flex items-center justify-between">
+    <h1>{{ page.title }}</h1>
+    <DocsCopyPage :page="page" />
+  </div>
+</template>
+```
+
+<Tip>
+  The raw Markdown endpoint (`/raw/:path.md`) must be enabled in your Nuxt server routes for the **View as Markdown** link to work. The shadcn-docs-template ships with this route pre-configured.
+</Tip>

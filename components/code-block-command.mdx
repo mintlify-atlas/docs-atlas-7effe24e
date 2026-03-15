@@ -1,0 +1,136 @@
+---
+title: CodeBlockCommand
+description: Display package manager commands with automatic conversion across npm, yarn, pnpm, and bun.
+---
+
+The `CodeBlockCommand` component renders a tabbed code block for terminal commands. Given an `npm`-based command string, it automatically converts and displays equivalent commands for `yarn`, `pnpm`, and `bun`. Users can switch between package managers and their selection is persisted via `useConfig()`.
+
+## Usage
+
+Use the MDC inline directive syntax:
+
+```md
+::code-block-command{code="npx shadcn-vue@latest add button"}
+::
+```
+
+Or import the Vue component directly:
+
+```vue
+<script setup lang="ts">
+import CodeBlockCommand from '@/components/CodeBlockCommand.vue'
+</script>
+
+<template>
+  <CodeBlockCommand code="npm install shadcn-vue" />
+</template>
+```
+
+## Automatic conversion
+
+The component inspects the `code` string and applies conversion rules based on the detected command pattern:
+
+| Input pattern | npm | yarn | pnpm | bun |
+|---|---|---|---|---|
+| `npm install` | unchanged | `yarn add` | `pnpm add` | `bun add` |
+| `npx create-*` | unchanged | `yarn create` | `pnpm create` | `bunx --bun` |
+| `npm create` | unchanged | `yarn create` | `pnpm create` | `bun create` |
+| `npx` | unchanged | `yarn dlx` | `pnpm dlx` | `bunx --bun` |
+| `npm run` | unchanged | `yarn` | `pnpm` | `bun` |
+
+<Warning>
+If the `code` string does not match any of the patterns above, all four tabs will display empty strings. Always use one of the supported command forms.
+</Warning>
+
+## Examples
+
+### Package installation
+
+```md
+::code-block-command{code="npm install reka-ui"}
+::
+```
+
+Renders four tabs with:
+- **npm**: `npm install reka-ui`
+- **yarn**: `yarn add reka-ui`
+- **pnpm**: `pnpm add reka-ui`
+- **bun**: `bun add reka-ui`
+
+### shadcn-vue CLI
+
+```md
+::code-block-command{code="npx shadcn-vue@latest add button"}
+::
+```
+
+Renders four tabs with:
+- **npm**: `npx shadcn-vue@latest add button`
+- **yarn**: `yarn dlx shadcn-vue@latest add button`
+- **pnpm**: `pnpm dlx shadcn-vue@latest add button`
+- **bun**: `bunx --bun shadcn-vue@latest add button`
+
+### Project scaffolding
+
+```md
+::code-block-command{code="npm create vite@latest my-app"}
+::
+```
+
+Renders four tabs with:
+- **npm**: `npm create vite@latest my-app`
+- **yarn**: `yarn create vite@latest my-app`
+- **pnpm**: `pnpm create vite@latest my-app`
+- **bun**: `bun create vite@latest my-app`
+
+### Run script
+
+```md
+::code-block-command{code="npm run dev"}
+::
+```
+
+Renders four tabs with:
+- **npm**: `npm run dev`
+- **yarn**: `yarn dev`
+- **pnpm**: `pnpm dev`
+- **bun**: `bun dev`
+
+### Combined with DocTabs
+
+`CodeBlockCommand` is commonly nested inside a `DocTabs` CLI tab:
+
+```md
+::::doc-tabs{default-value="cli"}
+  :::doc-tabs-list
+    ::doc-tabs-trigger{value="cli"}
+    CLI
+    ::
+
+    ::doc-tabs-trigger{value="manual"}
+    Manual
+    ::
+  :::
+
+  :::doc-tabs-content{value="cli"}
+  ::code-block-command{code="npx shadcn-vue@latest add card"}
+  ::
+  :::
+
+  :::doc-tabs-content{value="manual"}
+  Follow the manual installation steps below.
+  :::
+::::
+```
+
+## Package manager persistence
+
+The selected package manager tab is stored via `useConfig()` under `config.packageManager`. This means a user's selection is remembered across all `CodeBlockCommand` instances on the page — switching to `pnpm` in one block switches all other blocks automatically.
+
+## API reference
+
+### Props
+
+<ParamField path="code" type="string" required>
+  The command string to display and convert. Must use one of the supported `npm`-based patterns for automatic conversion to work correctly.
+</ParamField>

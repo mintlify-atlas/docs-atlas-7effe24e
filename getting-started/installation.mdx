@@ -1,0 +1,122 @@
+---
+title: Installation
+description: Clone the shadcn-docs-template repository, install dependencies with Bun, and start the local development server.
+---
+
+This guide walks you through getting a local copy of shadcn-docs-template running on your machine.
+
+## Prerequisites
+
+Before you begin, make sure the following tools are installed:
+
+| Tool | Version | Notes |
+|------|---------|-------|
+| [Bun](https://bun.sh) | ≥ 1.0 | Primary package manager and runtime used by this project |
+| [Node.js](https://nodejs.org) | ≥ 18 | Required by some Nuxt internals; Bun satisfies this on most systems |
+| [Git](https://git-scm.com) | Any recent | For cloning the repository |
+
+<Tip>
+  Bun is the recommended package manager for this project. If you prefer npm
+  or yarn, you can substitute `bun install` with `npm install` or
+  `yarn install`, and `bun dev` with `npm run dev` or `yarn dev` throughout
+  this guide.
+</Tip>
+
+## Installation steps
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone the template from GitHub into a directory of your choice:
+
+    ```bash
+    git clone https://github.com/hetari/shadcn-docs-template.git my-docs
+    cd my-docs
+    ```
+
+    Replace `my-docs` with whatever directory name suits your project.
+  </Step>
+
+  <Step title="Install dependencies">
+    Install all project dependencies using Bun:
+
+    ```bash
+    bun install
+    ```
+
+    This installs Nuxt, Nuxt Content, shadcn-vue, Tailwind CSS, and every
+    other dependency listed in `package.json`. Bun also runs the
+    `postinstall` hook (`nuxt prepare`) automatically.
+  </Step>
+
+  <Step title="Start the development server">
+    Launch the local development server:
+
+    ```bash
+    bun dev
+    ```
+
+    The site is served at `http://localhost:3000`. Open that URL in your
+    browser and you should see the default shadcn-docs-template home page.
+
+    <Note>
+      The dev server enables Nuxt DevTools by default. You can open the
+      DevTools panel by pressing **Shift+Alt+D** in the browser.
+    </Note>
+  </Step>
+</Steps>
+
+## Package manager alternatives
+
+If you do not have Bun installed, the equivalent commands for npm and yarn are:
+
+<CodeGroup>
+
+```bash npm
+npm install
+npm run dev
+```
+
+```bash yarn
+yarn install
+yarn dev
+```
+
+```bash bun
+bun install
+bun dev
+```
+
+</CodeGroup>
+
+## Upgrading
+
+To upgrade shadcn-docs-template to the latest version of Nuxt and all
+dependencies, run the following commands from inside the project directory:
+
+```bash
+bunx --bun nuxt@latest upgrade
+bun update
+```
+
+`nuxt upgrade` updates Nuxt and its first-party modules to their latest
+compatible versions and regenerates the `.nuxt` directory. `bun update`
+then bumps all remaining dependencies to their latest versions.
+
+<Warning>
+  Running `bun update` upgrades **all** packages, including third-party ones.
+  Review the diff in `package.json` before committing if you need to pin
+  specific packages at their current versions.
+</Warning>
+
+## Available scripts
+
+The following scripts are defined in `package.json`:
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| `dev` | `bun dev` | Start the local development server with hot reload |
+| `build` | `bun run build` | Build for production (SSR) |
+| `generate` | `bun run generate` | Statically pre-render all pages |
+| `preview` | `bun run preview` | Preview the production build locally |
+| `lint` | `bun run lint` | Run ESLint across the project |
+| `lint:fix` | `bun run lint:fix` | Auto-fix ESLint errors |

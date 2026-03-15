@@ -1,0 +1,90 @@
+---
+title: CommandMenuKbd
+description: A styled keyboard key badge used in the CommandMenu footer to display keyboard shortcut hints.
+---
+
+`CommandMenuKbd` renders a single keyboard key badge — the small bordered chips you see in the command palette footer (e.g., `⌘`, `K`, `↵`). It is a presentational component with no props; all content is provided through the default slot.
+
+## File location
+
+`app/components/CommandMenuKbd.vue`
+
+## Usage
+
+```vue
+<template>
+  <!-- Text key -->
+  <CommandMenuKbd>⌘</CommandMenuKbd>
+  <CommandMenuKbd>K</CommandMenuKbd>
+
+  <!-- Icon key -->
+  <CommandMenuKbd>
+    <CornerDownLeft />
+  </CommandMenuKbd>
+</template>
+```
+
+## Props
+
+This component accepts no props. All content is passed via the default slot.
+
+## Slots
+
+| Name | Description |
+| --- | --- |
+| `default` | The key label. Accepts plain text (e.g., `⌘`, `Ctrl`, `C`) or an SVG/Lucide icon component. Icons are automatically sized to `12 × 12 px` via the `[&_svg:not([class*='size-'])]:size-3` utility. |
+
+## Examples
+
+### Text shortcuts
+
+```vue
+<template>
+  <div class="flex items-center gap-1">
+    <CommandMenuKbd>Ctrl</CommandMenuKbd>
+    <CommandMenuKbd>C</CommandMenuKbd>
+  </div>
+</template>
+```
+
+### Icon key
+
+```vue
+<script setup lang="ts">
+import { CornerDownLeft } from 'lucide-vue-next'
+</script>
+
+<template>
+  <CommandMenuKbd>
+    <CornerDownLeft />
+  </CommandMenuKbd>
+</template>
+```
+
+### Mac vs. Windows adaptive shortcut
+
+```vue
+<script setup lang="ts">
+const isMac = useIsMac()
+</script>
+
+<template>
+  <CommandMenuKbd>{{ isMac ? '⌘' : 'Ctrl' }}</CommandMenuKbd>
+  <CommandMenuKbd>K</CommandMenuKbd>
+</template>
+```
+
+## Styling
+
+The element renders as a `<kbd>` with the following default classes:
+
+```
+pointer-events-none flex h-5 items-center justify-center gap-1
+rounded-sm border bg-background px-1
+font-sans text-[0.7rem] font-medium text-muted-foreground select-none
+[&_svg:not([class*='size-'])]:size-3
+```
+
+- `text-[0.7rem]` keeps the badge compact relative to surrounding text.
+- `select-none` and `pointer-events-none` prevent accidental selection or interaction.
+- `bg-background` and `border` give it the classic raised-key appearance.

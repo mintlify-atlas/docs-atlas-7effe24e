@@ -1,0 +1,71 @@
+---
+title: GitHubLink
+description: A button that links to the project's GitHub repository and displays a live star count fetched from the GitHub API.
+---
+
+`GitHubLink` renders a ghost button with the GitHub icon and a live star count. The count is fetched client-side from the GitHub REST API, formatted as `"1.2k"` for counts ≥ 1 000, and cached in the Nuxt payload. A `Skeleton` placeholder is shown while the request is in flight.
+
+## File location
+
+`app/components/GitHubLink.vue`
+
+## Usage
+
+```vue
+<template>
+  <GitHubLink />
+</template>
+```
+
+## Props
+
+This component accepts no props. All configuration is read from `siteConfig` in `app/lib/siteConfig.ts`.
+
+## Configuration
+
+Update the following fields in `app/lib/siteConfig.ts` to point the component at your repository:
+
+```typescript
+// app/lib/siteConfig.ts
+export const siteConfig = {
+  links: {
+    /** The URL the button navigates to */
+    github: 'https://github.com/your-username/your-repo',
+    /** GitHub REST API endpoint used to fetch the star count */
+    githubAPI: 'https://api.github.com/repos/your-username/your-repo',
+  },
+}
+```
+
+<Note>
+  The component reads `siteConfig.links.githubAPI` (the REST API endpoint) for the star count fetch, and `siteConfig.links.github` for the `<NuxtLink>` href. Both fields must be set correctly.
+</Note>
+
+## Star count formatting
+
+| Raw count | Displayed |
+| --- | --- |
+| 0 – 999 | `"842"` (locale-formatted) |
+| ≥ 1 000 | `"1.2k"` (one decimal, `k` suffix) |
+| Unavailable / error | `"—"` |
+
+## Fetch behavior
+
+- `server: false` — the fetch runs only in the browser, avoiding server-side rate limiting.
+- `cache: "no-cache"` — always fetches a fresh value on mount.
+- The Nuxt `useLazyFetch` composable is used, so the component renders immediately and hydrates the star count asynchronously.
+- If the fetch fails (network error, rate limit, etc.), `error` is truthy and `"—"` is displayed. The error is also logged to the console.
+
+## Example: navbar integration
+
+```vue
+<template>
+  <header class="flex items-center justify-between px-4">
+    <NuxtLink to="/">My Docs</NuxtLink>
+    <div class="flex items-center gap-1">
+      <GitHubLink />
+      <ModeSwitcher />
+    </div>
+  </header>
+</template>
+```

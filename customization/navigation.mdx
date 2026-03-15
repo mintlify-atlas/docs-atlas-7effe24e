@@ -1,0 +1,144 @@
+---
+title: Navigation
+description: Configure header links, sidebar section pills, and hidden sidebar items using app/lib/navigation.ts and app/lib/flag.ts.
+---
+
+All navigation configuration is centralized in two files:
+
+- **`app/lib/navigation.ts`** — link arrays and exclusion lists
+- **`app/lib/flag.ts`** — feature flags that affect navigation visibility
+
+## Constant reference
+
+The table below maps each exported constant to the UI element it drives.
+
+| Constant | Type | Controls | Used by |
+| --- | --- | --- | --- |
+| `MAIN_NAVIGATION` | `NavItem[]` | Header links (desktop) and mobile menu main section | `MainNav.vue`, `MobileNav.vue`, `CommandMenu.vue` |
+| `NAV_SECTIONS` | `NavItem[]` | Section pills at the top of the sidebar and mobile menu | `DocsSidebar.vue`, `MobileNav.vue` |
+| `SIDEBAR_EXCLUDED_SECTIONS` | `string[]` | Sidebar groups to hide entirely (case-insensitive title match) | `DocsSidebar.vue` |
+| `SIDEBAR_EXCLUDED_PAGES` | `string[]` | Individual page paths to hide from the sidebar | `DocsSidebar.vue` |
+| `showMcpDocs` *(flag.ts)* | `boolean` | Visibility of all MCP-related sections and links | `DocsSidebar.vue`, `MobileNav.vue` |
+
+## The NavItem type
+
+```typescript
+// app/lib/navigation.ts
+
+export type NavItem = {
+  name: string; // Display label
+  href: string; // Absolute path, e.g. "/docs/getting-started/introduction"
+};
+```
+
+## MAIN_NAVIGATION
+
+`MAIN_NAVIGATION` defines the top-level links rendered in the desktop header and the first section of the mobile menu. The mobile menu prepends a hardcoded **Home** link (`/`) before the items in this array.
+
+```typescript
+// app/lib/navigation.ts
+
+export const MAIN_NAVIGATION: NavItem[] = [
+  { href: "/docs/getting-started/introduction", name: "Docs" },
+  { href: "/docs/prose-demo", name: "Demo" },
+];
+```
+
+These items also appear as navigation suggestions inside the command menu (opened with `⌘ K` / `Ctrl K`).
+
+## NAV_SECTIONS
+
+`NAV_SECTIONS` defines the section pills displayed at the top of the desktop sidebar and in the second section of the mobile menu. Each pill links to the first page of that section.
+
+```typescript
+export const NAV_SECTIONS: NavItem[] = [
+  { name: "Get Started", href: "/docs/getting-started/introduction" },
+];
+```
+
+<Note>Any `NAV_SECTIONS` item whose `href` contains `/mcp` is automatically hidden when `showMcpDocs` is `false`.</Note>
+
+## SIDEBAR_EXCLUDED_SECTIONS
+
+`SIDEBAR_EXCLUDED_SECTIONS` is a list of sidebar group **titles** (in lowercase) that should never be rendered. The comparison is case-insensitive, so `"installation"` will match a group titled `"Installation"` or `"INSTALLATION"`.
+
+```typescript
+export const SIDEBAR_EXCLUDED_SECTIONS: string[] = [
+  "installation", // Hides the "Installation" sidebar group
+  "dark mode",    // Hides the "Dark Mode" sidebar group
+];
+```
+
+<Warning>Hiding a section from the sidebar does **not** make its pages inaccessible. Users can still reach them via direct URL or the command menu search.</Warning>
+
+## SIDEBAR_EXCLUDED_PAGES
+
+`SIDEBAR_EXCLUDED_PAGES` is a list of exact page paths that should be hidden from the sidebar page list. This is useful for pages that are linked elsewhere (such as in the header) and would clutter the sidebar if listed again.
+
+```typescript
+export const SIDEBAR_EXCLUDED_PAGES: string[] = [
+  "/docs/introduction",
+];
+```
+
+Matching is exact — `/docs/introduction` will not match `/docs/introduction/overview`.
+
+<Warning>As with excluded sections, hidden pages remain accessible by direct URL.</Warning>
+
+## showMcpDocs flag
+
+The `showMcpDocs` flag in `app/lib/flag.ts` controls whether MCP (Model Context Protocol) documentation content is visible.
+
+```typescript
+// app/lib/flag.ts
+
+/**
+ * Model Context Protocol (MCP) documentation visibility flag.
+ * Controls whether MCP-related content and sidebar sections are visible.
+ * Set to true to show MCP docs (e.g., in development or feature rollout),
+ * or false to hide them (e.g., in production if not ready).
+ */
+export const showMcpDocs = true;
+```
+
+Set this to `false` to suppress all MCP-related sidebar sections and navigation items without deleting any files.
+
+## Full navigation.ts example
+
+```typescript
+// app/lib/navigation.ts
+
+export type NavItem = {
+  name: string;
+  href: string;
+};
+
+/** Main navigation links shown in the desktop header and mobile menu. */
+export const MAIN_NAVIGATION: NavItem[] = [
+  { href: "/docs/getting-started/introduction", name: "Docs" },
+  { href: "/docs/prose-demo", name: "Demo" },
+];
+
+/** Section pills shown in the sidebar and mobile menu. */
+export const NAV_SECTIONS: NavItem[] = [
+  { name: "Get Started", href: "/docs/getting-started/introduction" },
+];
+
+/** Sidebar group titles (lowercased) that should never be rendered. */
+export const SIDEBAR_EXCLUDED_SECTIONS: string[] = [];
+
+/** Individual page paths that should be hidden from the sidebar. */
+export const SIDEBAR_EXCLUDED_PAGES: string[] = [
+  "/docs/introduction",
+];
+```
+
+## Quick reference
+
+| Goal | File | Change |
+| --- | --- | --- |
+| Add a header link | `app/lib/navigation.ts` | Append to `MAIN_NAVIGATION` |
+| Add a sidebar section pill | `app/lib/navigation.ts` | Append to `NAV_SECTIONS` |
+| Hide a sidebar group | `app/lib/navigation.ts` | Add lowercase title to `SIDEBAR_EXCLUDED_SECTIONS` |
+| Hide a sidebar page | `app/lib/navigation.ts` | Add exact path to `SIDEBAR_EXCLUDED_PAGES` |
+| Hide MCP sections | `app/lib/flag.ts` | Set `showMcpDocs = false` |

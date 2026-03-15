@@ -1,0 +1,60 @@
+---
+title: Customization overview
+description: A complete map of every customization touchpoint in the shadcn-docs-template.
+---
+
+This section walks you through every file you need to touch to make the template your own — from branding and navigation to writing new documentation pages.
+
+## Customization touchpoints
+
+The table below maps each file to what it controls and where the changes appear in the UI.
+
+| File | What it controls | Appears in |
+| --- | --- | --- |
+| `app/lib/siteConfig.ts` | Site name, URL, OG image, description, GitHub links | Header, OG tags, footer |
+| `app/lib/navigation.ts` | Header links, sidebar section pills, hidden sections/pages | `MainNav`, `DocsSidebar`, `MobileNav` |
+| `app/lib/flag.ts` | MCP documentation visibility | Sidebar, mobile menu |
+| `content/docs/` | All documentation pages (Markdown files) | Sidebar, search index |
+| `content/docs/*/.navigation.yml` | Sidebar group title and icon | `DocsSidebar` |
+| `app/composables/useUserConfig.ts` | User layout, package manager, install type (persisted in cookies) | Layout switcher, code tabs |
+| `app/composables/useColor.ts` | Color format preference and last-copied value | Color picker components |
+| `app/composables/useNavigation.ts` | Content navigation transformation logic | `DocsSidebar` |
+| `app/composables/useIsMac.ts` | macOS platform detection | Keyboard shortcut display |
+| `app/composables/useSearch.ts` | Search query, debouncing, TTL cache, results | Command menu search |
+
+## Customization areas
+
+<CardGroup cols={2}>
+  <Card title="Site config" icon="sliders" href="/customization/site-config">
+    Update your project name, URL, OG image, description, and GitHub repository links in one central file.
+  </Card>
+  <Card title="Navigation" icon="map" href="/customization/navigation">
+    Configure header links, sidebar section pills, and hide specific groups or pages from the sidebar.
+  </Card>
+  <Card title="MDC components" icon="puzzle-piece" href="/customization/mdc-components">
+    Use Markdown Components to embed interactive UI previews, source code viewers, callouts, step lists, and more directly in your docs.
+  </Card>
+  <Card title="Composables" icon="code" href="/customization/composables">
+    Shared logic for navigation, user preferences, color format, platform detection, and search — all composable and reusable.
+  </Card>
+  <Card title="Writing docs" icon="pen-to-square" href="/customization/writing-docs">
+    Learn file location conventions, frontmatter fields, folder numbering, and the full range of Markdown and MDC syntax available.
+  </Card>
+</CardGroup>
+
+## Quick-start checklist
+
+<Steps>
+  <Step title="Update site config">
+    Open `app/lib/siteConfig.ts` and set your project `name`, `url`, `ogImage`, `description`, and `links.github` / `links.githubAPI`.
+  </Step>
+  <Step title="Update navigation">
+    Edit `app/lib/navigation.ts` to define your header links (`MAIN_NAVIGATION`) and sidebar section pills (`NAV_SECTIONS`).
+  </Step>
+  <Step title="Toggle feature flags">
+    Open `app/lib/flag.ts` and set `showMcpDocs` to `false` if your project does not include MCP documentation.
+  </Step>
+  <Step title="Add documentation pages">
+    Create `.md` files under `content/docs/`. Use numbered prefixes (`1.intro.md`) to control sidebar order.
+  </Step>
+</Steps>

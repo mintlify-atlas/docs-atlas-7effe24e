@@ -1,0 +1,155 @@
+---
+title: Steps
+description: Display numbered step-by-step procedures using the Steps and Step MDC components.
+---
+
+The `Steps` and `Step` components render a left-bordered, counter-incremented list for step-by-step instructions. `Steps` acts as the container and manages the counter reset and heading-level targeting, while each `Step` renders as a styled heading that increments the counter automatically.
+
+## Usage
+
+Use the MDC directive syntax in any Markdown file:
+
+```md
+::steps
+  ::step{title="Install dependencies"}
+  Run the install command for your package manager.
+  ::
+
+  ::step{title="Configure your project"}
+  Update your configuration file with the required settings.
+  ::
+
+  ::step{title="Start the server"}
+  Run the development server and open your browser.
+  ::
+::
+```
+
+Or import the Vue components directly:
+
+```vue
+<script setup lang="ts">
+import Steps from '@/components/content/Steps.vue'
+import Step from '@/components/content/Step.vue'
+</script>
+
+<template>
+  <Steps>
+    <Step>Install dependencies</Step>
+    <Step>Configure your project</Step>
+    <Step>Start the server</Step>
+  </Steps>
+</template>
+```
+
+## Examples
+
+### Basic steps
+
+```md
+::steps
+  ::step
+  Clone the repository.
+  ::
+
+  ::step
+  Install dependencies with your preferred package manager.
+  ::
+
+  ::step
+  Copy `.env.example` to `.env` and fill in your values.
+  ::
+::
+```
+
+### With code blocks inside steps
+
+You can nest code blocks and other markdown inside each step:
+
+```md
+::steps
+  ::step
+  Install the package:
+  ::
+
+  ```bash
+  npm install reka-ui
+  ```
+
+  ::step
+  Import and register the component in your entry file:
+  ::
+
+  ```ts
+  import { createApp } from 'vue'
+  import App from './App.vue'
+  const app = createApp(App)
+  app.mount('#app')
+  ```
+
+  ::step
+  Update the import paths to match your project setup.
+  ::
+::
+```
+
+### Custom heading level
+
+By default, `Steps` targets `h3` elements (level 3). Use the `level` prop to target a different heading level. This is useful when nesting steps inside a section that already uses `h3` headings:
+
+```vue
+<Steps :level="4">
+  <Step>First step</Step>
+  <Step>Second step</Step>
+</Steps>
+```
+
+### Inside DocTabs
+
+Steps are commonly used inside the manual installation tab of a `DocTabs` component:
+
+```md
+:::doc-tabs-content{value="manual"}
+  ::steps
+    ::step
+    Install the following dependencies:
+    ::
+
+    ```bash
+    npm install reka-ui
+    ```
+
+    ::step
+    Copy and paste the source code into your project.
+    ::
+
+    ::step
+    Update the import paths to match your project setup.
+    ::
+  ::
+:::
+```
+
+## How it works
+
+The `Steps` container applies `[counter-reset:step]` and a left border with padding. It uses a dynamic Tailwind selector (`[&>h3]:step` by default) to target heading elements rendered by each `Step` child. The CSS `step` class increments `counter(step)` and renders the number as a `::before` pseudo-element.
+
+Each `Step` renders as a heading element (`h3` by default) with `scroll-m-32` and tracking styles applied.
+
+## API reference
+
+### Steps
+
+<ParamField path="level" type="1 | 2 | 3 | 4 | 5 | 6" default="3">
+  The heading level targeted by the step counter styles. Defaults to `3`, which applies the counter to `h3` elements rendered by `Step` children. Adjust this when nesting inside sections that already use the default heading level.
+</ParamField>
+
+### Step
+
+<ParamField path="class" type="HTMLAttributes[\"class\"]">
+  Additional CSS classes applied to the heading element.
+</ParamField>
+
+<Note>
+The `Step` component uses `slot mdc-unwrap="p"` internally so that MDC does not wrap the slot content in an extra `<p>` tag. This ensures the heading renders cleanly when used via the MDC directive syntax.
+</Note>

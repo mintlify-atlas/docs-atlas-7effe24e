@@ -1,0 +1,140 @@
+---
+title: CommandMenu
+description: A ⌘K command palette for searching documentation, navigating pages, and executing commands with full-text search and keyboard shortcuts.
+---
+
+The `CommandMenu` component provides a VS Code-style command palette that users can invoke from anywhere on the page. It combines live full-text search across all documentation content, navigation shortcuts, shadcn-vue component installation commands, and custom block references into a single unified interface.
+
+## File location
+
+`app/components/CommandMenu.vue`
+
+## Usage
+
+```vue
+<script setup lang="ts">
+const tree = {
+  children: [
+    {
+      title: "Getting Started",
+      type: "group",
+      children: [
+        {
+          title: "Introduction",
+          path: "/docs/getting-started/introduction",
+          type: "page",
+        },
+      ],
+    },
+  ],
+}
+
+const navItems = [
+  { href: "/docs", name: "Docs" },
+  { href: "/components", name: "Components" },
+]
+</script>
+
+<template>
+  <CommandMenu :tree="tree" :nav-items="navItems" />
+</template>
+```
+
+## Props
+
+<ParamField path="tree" type="{ children: NavigationItem[]; title: string; path: string; stem?: string }">
+  The documentation navigation tree, typically sourced from Nuxt Content's `fetchContentNavigation()`. Each top-level child becomes a group heading in the palette, and its `children` are listed as navigable items.
+</ParamField>
+
+<ParamField path="navItems" type="{ href: string; name: string }[]">
+  Top-level navigation links shown in the **Pages** group when no search query is active. Each item navigates to its `href` on selection.
+</ParamField>
+
+<ParamField path="blocks" type="{ name: string; description: string; categories: string[] }[]">
+  Optional list of shadcn-vue block components. Shown in the **Blocks** group when no search query is active. Selecting a block navigates to `/blocks/{category}#{name}`. When highlighted, the footer displays the corresponding `shadcn-vue add` install command.
+</ParamField>
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `⌘ K` / `Ctrl K` | Open or close the command palette |
+| `/` | Alternative shortcut to open the palette |
+| `⌘ C` / `Ctrl C` | Copy the footer payload of the highlighted item |
+| `Enter` | Navigate to or execute the highlighted item |
+| `Esc` | Close the palette |
+
+<Note>
+  The `⌘ K` / `/` shortcuts are suppressed when focus is inside an `<input>`, `<textarea>`, `<select>`, or a `contenteditable` element.
+</Note>
+
+## Search behavior
+
+Search is powered by the `useSearch` composable (`app/composables/useSearch.ts`) and a server-side endpoint at `server/api/search.get.ts`.
+
+- Queries are debounced by **300 ms**.
+- Full-text retrieval across page titles, descriptions, paths, and body content.
+- Results include a short excerpt highlighting the matching context.
+- Matches are capped at **20 items** per query.
+- Results are cached in the browser for **24 hours** using a deterministic content-hash key; the cache is invalidated automatically on new deployments via `/api/docs-version`.
+
+The navigation groups (**Pages**, **Documentation Tree**, **Blocks**) are hidden while a search query is active. They reappear when the query is cleared.
+
+## Footer actions
+
+The palette footer shows context-sensitive keyboard hints based on the currently highlighted item:
+
+- **Page item** — shows `↵ Go to Page`.
+- **Component item** — shows `↵ Go to Page` and `⌘ C <npx shadcn-vue add …>`.
+- **Block item** — shows `⌘ C <npx shadcn-vue add …>`.
+- **Copy action** — shows `↵ Click to Copy`.
+
+The install command is automatically adapted to the active package manager (`npm`, `yarn`, `pnpm`, or `bun`) from `useConfig()`.
+
+## NavigationItem type
+
+```typescript
+type NavigationItem = {
+  title: string
+  path: string
+  type: "page" | "component" | "block" | "group"
+  children?: NavigationItem[]
+  stem?: string
+}
+```
+
+## Adding custom groups
+
+Pass additional top-level groups through the `tree` prop:
+
+```vue
+<script setup lang="ts">
+const tree = {
+  children: [
+    {
+      title: "API Reference",
+      type: "group",
+      children: [
+        { title: "Authentication", path: "/api/auth", type: "page" },
+        { title: "Endpoints", path: "/api/endpoints", type: "page" },
+      ],
+    },
+    {
+      title: "Components",
+      type: "group",
+      children: [
+        { title: "Button", path: "/components/button", type: "component" },
+      ],
+    },
+  ],
+}
+</script>
+```
+
+## Styling
+
+The palette is built on shadcn-vue `Dialog` and `Command` primitives. Customize appearance via Tailwind utilities or CSS variables. The trigger button adapts its width responsively:
+
+- `md:w-48` on medium screens
+- `lg:w-56` on large screens  
+- `xl:w-64` on extra-large screens

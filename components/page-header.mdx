@@ -1,0 +1,148 @@
+---
+title: PageHeader
+description: A hero section container for page titles and descriptions, with three composable sub-components — PageHeader, PageHeaderHeading, and PageHeaderDescription.
+---
+
+The `PageHeader` family provides a centered hero section for documentation pages and landing pages. It consists of three composable components:
+
+- **`PageHeader`** — the outer `<section>` container with responsive vertical padding.
+- **`PageHeaderHeading`** — a styled `<h1>` for the page title.
+- **`PageHeaderDescription`** — a styled `<p>` for the subtitle or introductory sentence.
+
+**Files:**
+- `app/components/PageHeader.vue`
+- `app/components/PageHeaderHeading.vue`
+- `app/components/PageHeaderDescription.vue`
+
+## Usage
+
+```vue
+<script setup lang="ts">
+import PageHeader from '@/components/PageHeader.vue';
+import PageHeaderHeading from '@/components/PageHeaderHeading.vue';
+import PageHeaderDescription from '@/components/PageHeaderDescription.vue';
+</script>
+
+<template>
+  <PageHeader>
+    <PageHeaderHeading>
+      Welcome to Our Documentation
+    </PageHeaderHeading>
+    <PageHeaderDescription>
+      Learn how to build and customize your site with shadcn-docs-template.
+    </PageHeaderDescription>
+  </PageHeader>
+</template>
+```
+
+### With additional content
+
+The `PageHeader` slot accepts any content, so you can add call-to-action buttons or other elements below the description:
+
+```vue
+<template>
+  <PageHeader>
+    <PageHeaderHeading>Get Started</PageHeaderHeading>
+    <PageHeaderDescription>
+      Everything you need to ship a production documentation site.
+    </PageHeaderDescription>
+    <div class="flex gap-4">
+      <Button as-child>
+        <NuxtLink to="/docs/getting-started/introduction">Read the docs</NuxtLink>
+      </Button>
+      <Button variant="outline" as-child>
+        <NuxtLink to="/docs/prose-demo">View demo</NuxtLink>
+      </Button>
+    </div>
+  </PageHeader>
+</template>
+```
+
+---
+
+## PageHeader
+
+The outer container renders a `<section>` with a `border-grid` divider and a centered flex column.
+
+### Props
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes merged onto the root `<section>` element. Use this to override padding, background, or border behavior.
+</ParamField>
+
+### Layout
+
+| Class | Effect |
+|---|---|
+| `border-grid` | Adds a subtle grid border to the section |
+| `container-wrapper` | Applies the responsive container width |
+| `flex flex-col items-center` | Centers children horizontally |
+| `py-8 md:py-16 lg:py-20` | Responsive vertical padding |
+| `gap-2 xl:gap-4` | Spacing between heading, description, and any extra children |
+
+---
+
+## PageHeaderHeading
+
+Renders an `<h1>` with large, responsive type optimized for hero sections.
+
+### Props
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes merged onto the `<h1>` element.
+</ParamField>
+
+### Typography
+
+| Breakpoint | Font size |
+|---|---|
+| Default (mobile) | `text-4xl` |
+| `xl` and wider | `text-5xl` |
+
+Additional classes applied: `font-semibold`, `tracking-tight`, `text-balance`, `text-primary`, `max-w-2xl`, `lg:leading-[1.1]`, `xl:tracking-tighter`.
+
+```vue
+<template>
+  <PageHeaderHeading class="text-destructive">
+    Something Went Wrong
+  </PageHeaderHeading>
+</template>
+```
+
+---
+
+## PageHeaderDescription
+
+Renders a `<p>` with a comfortable reading width and muted typography for subtitle text.
+
+### Props
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes merged onto the `<p>` element.
+</ParamField>
+
+### Typography
+
+| Breakpoint | Font size |
+|---|---|
+| Default (mobile) | `text-base` |
+| `sm` and wider | `text-lg` |
+
+Additional classes applied: `max-w-3xl`, `text-balance`, `text-foreground`.
+
+<Note>
+  `PageHeaderDescription` uses `text-foreground` (not `text-muted-foreground`) to keep the description readable against the page background. Override with the `class` prop if you need a different color.
+</Note>
+
+---
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="SiteHeader" href="/components/site-header">
+    The top navigation bar that typically sits above a PageHeader.
+  </Card>
+  <Card title="DocsSidebar" href="/components/docs-sidebar">
+    Left-side navigation used alongside page content.
+  </Card>
+</CardGroup>

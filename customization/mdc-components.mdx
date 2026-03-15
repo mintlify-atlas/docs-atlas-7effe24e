@@ -1,0 +1,192 @@
+---
+title: MDC components
+description: Reference for the custom Markdown Components (MDC) available in shadcn-docs-template, including ComponentPreview, ComponentSource, Callout, Steps, DocTabs, and ContentKbd.
+---
+
+MDC (Markdown Components) lets you embed interactive Vue components directly inside `.md` files using a fenced block syntax (`::component-name`). The template ships several built-in MDC components for showcasing UI and structuring content.
+
+## ComponentPreview
+
+**File:** `app/components/content/ComponentPreview.vue`
+
+Renders a live interactive component alongside its source code in a tabbed interface (Preview / Code).
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | *(required)* | Component name to look up. Searches `components/demo/` first, then falls back to `components/ui/`. |
+| `align` | `"center" \| "start" \| "end"` | `"center"` | Horizontal alignment of the rendered component inside the preview box. |
+| `description` | `string` | `undefined` | Optional description displayed below the component name. |
+| `hideCode` | `boolean` | `false` | When `true`, the Code tab and source viewer are hidden — only the interactive preview is rendered. |
+| `class` | `string` | `undefined` | Additional CSS classes applied to the root wrapper element. |
+
+### Component resolution
+
+When you pass `name="Button"`, the template looks for components in this order:
+
+1. `components/demo/Button.vue` — your custom demo wrapper
+2. `components/ui/button/Button.vue` — the underlying UI component
+
+This lets you keep demo-specific logic (knobs, example data) separate from the production component.
+
+### Usage
+
+<CodeGroup>
+
+```markdown Block syntax
+::component-preview
+---
+name: ButtonDemo
+description: A basic button example.
+align: center
+---
+::
+```
+
+```markdown Inline syntax
+::component-preview{name="ButtonDemo" align="end"}
+```
+
+```markdown Hide code tab
+::component-preview
+---
+name: ButtonDemo
+hideCode: true
+---
+::
+```
+
+</CodeGroup>
+
+<Tip>Use the block syntax with the YAML frontmatter section (`---`) when you need to pass multiple props. Use the inline syntax for simple single-prop cases.</Tip>
+
+---
+
+## ComponentSource
+
+**File:** `app/components/content/ComponentSource.vue`
+
+Displays only the source code of a component — without a live preview. Use this when you want to show an implementation detail without running the component.
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | *(required)* | Component name. Resolves using the same `demo/` → `ui/` lookup as `ComponentPreview`. |
+| `title` | `string` | `undefined` | Custom label shown in the code block header, e.g. `components/ui/input/Input.vue`. |
+
+### Usage
+
+```markdown
+::component-source
+---
+name: Input
+title: components/ui/input/Input.vue
+---
+::
+```
+
+---
+
+## Callout
+
+Displays a styled alert box for important information. Four types are available.
+
+### Types
+
+| Type | When to use |
+| --- | --- |
+| `note` | Supplementary information, safe to skip |
+| `tip` | Recommendations or best practices |
+| `warning` | Potentially destructive actions or important caveats |
+| `danger` | Critical information about data loss or breaking changes |
+
+### Usage
+
+```markdown
+::callout{type="note"}
+This is a note.
+::
+
+::callout{type="tip"}
+This is a tip.
+::
+
+::callout{type="warning"}
+This is a warning.
+::
+
+::callout{type="danger"}
+This is a danger callout.
+::
+```
+
+---
+
+## Steps / Step
+
+Renders a numbered step list. Wrap individual `::step` blocks inside `::steps`.
+
+```markdown
+::steps
+::step
+### Install dependencies
+Run `npm install` in the project root.
+::
+::step
+### Start the dev server
+Run `npm run dev` and open `http://localhost:3000`.
+::
+::
+```
+
+---
+
+## DocTabs
+
+Creates a tabbed interface inside a documentation page. Useful for showing the same content in multiple formats (e.g., different package managers or framework variants).
+
+```markdown
+::doc-tabs
+---
+tabs:
+  - label: pnpm
+    content: pnpm add my-package
+  - label: npm
+    content: npm install my-package
+  - label: yarn
+    content: yarn add my-package
+---
+::
+```
+
+---
+
+## ContentKbd
+
+Inline component that renders a styled keyboard shortcut badge. Use the `:ComponentName[text]` inline syntax.
+
+```markdown
+Press :ContentKbd[⌘ K] to open the command menu.
+Press :ContentKbd[Ctrl K] on Windows or Linux.
+```
+
+The template uses `useIsMac()` to decide whether to display the Mac or non-Mac variant of shortcuts — `ContentKbd` works alongside this to render the appropriate badge styling.
+
+---
+
+## How component resolution works
+
+Both `ComponentPreview` and `ComponentSource` use the same two-step lookup:
+
+<Steps>
+  <Step title="Check components/demo/">
+    The template first checks whether `components/demo/{Name}.vue` exists. If found, it uses this file. Demo components typically wrap the real UI component with example props and story-like setup.
+  </Step>
+  <Step title="Fall back to components/ui/">
+    If no demo file exists, the template falls back to `components/ui/{name}/{Name}.vue`. This renders the raw UI component with no additional wrapper.
+  </Step>
+</Steps>
+
+<Note>Component names are case-sensitive. `ButtonDemo` and `buttondemo` will resolve to different files.</Note>

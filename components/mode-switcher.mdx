@@ -1,0 +1,83 @@
+---
+title: ModeSwitcher
+description: A ghost icon button that cycles between light and dark color modes using @nuxtjs/color-mode.
+---
+
+`ModeSwitcher` provides a single-click toggle between `light` and `dark` color modes. It uses `useColorMode()` from `@nuxtjs/color-mode` to persist the user's preference across sessions.
+
+## File location
+
+`app/components/ModeSwitcher.vue`
+
+## Usage
+
+```vue
+<template>
+  <ModeSwitcher />
+</template>
+```
+
+## Props
+
+This component accepts no props.
+
+## Behavior
+
+- Click cycles through `["light", "dark"]` in order.
+- The current preference is stored by `@nuxtjs/color-mode` (typically in a cookie or `localStorage` depending on your Nuxt configuration).
+- The default when no preference is recorded resolves to `"dark"` in the toggle cycle (i.e., the first click switches to `"light"`).
+- The button carries a native `title="Toggle theme"` attribute and a visually hidden `<span class="sr-only">Toggle theme</span>` for screen readers.
+
+<Note>
+  The component does **not** include a `"system"` option. It cycles only between `"light"` and `"dark"`. To add system preference support, update the `preferences` array in `ModeSwitcher.vue` and add a suitable icon state.
+</Note>
+
+## Requirements
+
+`@nuxtjs/color-mode` must be installed and listed in the `modules` array of `nuxt.config.ts`:
+
+```typescript
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['@nuxtjs/color-mode'],
+  colorMode: {
+    classSuffix: '',
+  },
+})
+```
+
+## Example: navbar integration
+
+```vue
+<template>
+  <nav class="flex items-center gap-2">
+    <GitHubLink />
+    <ModeSwitcher />
+  </nav>
+</template>
+```
+
+## Customizing the icon
+
+The component uses an inline SVG (a half-circle sun/moon hybrid). To replace it with a Lucide icon:
+
+```vue
+<script setup lang="ts">
+import { Moon, Sun } from 'lucide-vue-next'
+
+const colorMode = useColorMode()
+const isDark = computed(() => colorMode.value === 'dark')
+
+function toggleTheme() {
+  colorMode.preference = isDark.value ? 'light' : 'dark'
+}
+</script>
+
+<template>
+  <Button variant="ghost" size="icon" class="size-8" @click="toggleTheme">
+    <Sun v-if="isDark" class="size-4.5" />
+    <Moon v-else class="size-4.5" />
+    <span class="sr-only">Toggle theme</span>
+  </Button>
+</template>
+```

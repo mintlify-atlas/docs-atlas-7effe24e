@@ -1,0 +1,157 @@
+---
+title: Site config
+description: Configure your project name, URL, OG image, description, and GitHub links in app/lib/siteConfig.ts.
+---
+
+All top-level branding values live in a single file: `app/lib/siteConfig.ts`. Update this file first whenever you fork the template.
+
+## TypeScript interfaces
+
+The file exports two types and one config object.
+
+```typescript
+// app/lib/siteConfig.ts
+
+export type Links = {
+  github: string;
+  githubAPI: string;
+};
+
+export type SiteConfig = {
+  name: string;
+  url: string;
+  ogImage: string;
+  description: string;
+  links: Links;
+};
+```
+
+## Default configuration
+
+The template ships with the following defaults. Replace every value with your own project details.
+
+```typescript
+const repoUrl = "https://github.com/hetari/shadcn-docs-template";
+
+export const siteConfig: SiteConfig = {
+  name: "shadcn-docs-template",
+  url: repoUrl,
+  ogImage:
+    "https://raw.githubusercontent.com/hetari/shadcn-docs-template/master/public/og.png",
+  description:
+    "Simple, powerful and flexible site generation framework with everything you love from Nuxt.js & Shadcn Vue",
+  links: {
+    github: repoUrl,
+    githubAPI: "https://api.github.com/repos/hetari/shadcn-docs-template",
+  },
+};
+```
+
+## Field reference
+
+<AccordionGroup>
+  <Accordion title="name" defaultOpen={true}>
+    **Type:** `string`
+
+    The human-readable name of your project. Used in:
+    - The site `<title>` and browser tab
+    - Open Graph `og:site_name` meta tag
+    - The site header logo/wordmark area
+
+    ```typescript
+    name: "My Project",
+    ```
+  </Accordion>
+
+  <Accordion title="url">
+    **Type:** `string`
+
+    The canonical base URL of your deployed documentation site (no trailing slash). Used in:
+    - Canonical link tags
+    - Open Graph `og:url` meta tag
+    - Absolute URL generation for sitemap and RSS feeds
+
+    ```typescript
+    url: "https://my-project.dev",
+    ```
+  </Accordion>
+
+  <Accordion title="ogImage">
+    **Type:** `string`
+
+    The fully-qualified URL of the image used when pages are shared on social media. Recommended dimensions are **1200 × 630 px**. Used in:
+    - `og:image` meta tag
+    - Twitter Card image
+
+    ```typescript
+    ogImage: "https://my-project.dev/og.png",
+    ```
+
+    <Tip>Host the image in your repository's `public/` directory and reference it via a raw CDN URL, or use an external image service.</Tip>
+  </Accordion>
+
+  <Accordion title="description">
+    **Type:** `string`
+
+    A short, plain-text description of the project (one or two sentences). Used in:
+    - `<meta name="description">` for SEO
+    - `og:description` meta tag
+
+    ```typescript
+    description: "A short description of your project.",
+    ```
+  </Accordion>
+
+  <Accordion title="links.github">
+    **Type:** `string`
+
+    The HTML URL of your GitHub repository (the URL you open in a browser). Used in:
+    - The GitHub icon link in the site header
+    - The star count badge component
+
+    ```typescript
+    links: {
+      github: "https://github.com/you/my-project",
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="links.githubAPI">
+    **Type:** `string`
+
+    The GitHub REST API URL for your repository. Used to fetch live star and fork counts displayed in the header badge.
+
+    The format is always: `https://api.github.com/repos/{owner}/{repo}`
+
+    ```typescript
+    links: {
+      githubAPI: "https://api.github.com/repos/you/my-project",
+    }
+    ```
+
+    <Note>API requests to `api.github.com` are rate-limited to 60 requests per hour for unauthenticated clients. The template caches the response to stay within this limit.</Note>
+  </Accordion>
+</AccordionGroup>
+
+## Minimal example
+
+Here is the smallest valid configuration for a new project:
+
+```typescript
+// app/lib/siteConfig.ts
+
+const repoUrl = "https://github.com/you/my-project";
+
+export const siteConfig: SiteConfig = {
+  name: "My Project",
+  url: "https://my-project.dev",
+  ogImage: "https://my-project.dev/og.png",
+  description: "A short description of your project.",
+  links: {
+    github: repoUrl,
+    githubAPI: "https://api.github.com/repos/you/my-project",
+  },
+};
+```
+
+<Warning>Both `links.github` and `links.githubAPI` must point to the same repository. If they diverge, the star count badge will show data from a different repo than the link navigates to.</Warning>

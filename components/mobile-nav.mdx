@@ -1,0 +1,115 @@
+---
+title: MobileNav
+description: A hamburger menu for mobile viewports that opens a full-screen overlay with site links, section pills, and the complete content tree.
+---
+
+`MobileNav` provides touch-friendly navigation for screens smaller than the `lg` breakpoint. Tapping the hamburger button opens a popover overlay that contains three navigation sections: top-level site links, section pills, and the full documentation page tree.
+
+**File:** `app/components/MobileNav.vue`
+
+## Props
+
+<ParamField path="tree" type="ContentNavigationItem[]" required>
+  The full navigation tree from `useNavigation()`. The component reads `tree[0].children` to render grouped page links in the overlay.
+</ParamField>
+
+<ParamField path="items" type="{ name: string; href: string }[]" required>
+  Top-level navigation items displayed at the top of the overlay alongside a hardcoded **Home** link. Typically `MAIN_NAVIGATION` from `app/lib/navigation.ts`.
+</ParamField>
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes applied to the trigger button.
+</ParamField>
+
+## Usage
+
+`MobileNav` is rendered inside `SiteHeader.vue` and is visible only below the `lg` breakpoint:
+
+```vue
+<!-- Inside SiteHeader.vue -->
+<MobileNav
+  :tree="data ?? []"
+  :items="MAIN_NAVIGATION"
+  class="flex lg:hidden"
+/>
+```
+
+## Overlay structure
+
+When open, the overlay is divided into three sections:
+
+### 1. Menu links
+
+A **Home** link followed by each item from the `items` prop. Links are rendered at `text-2xl` for comfortable touch targets:
+
+```vue
+<NuxtLink to="/" class="text-2xl font-medium">Home</NuxtLink>
+<NuxtLink
+  v-for="item in items"
+  :to="item.href"
+  class="text-2xl font-medium"
+>
+  {{ item.name }}
+</NuxtLink>
+```
+
+### 2. Sections
+
+Section pills from `NAV_SECTIONS` in `app/lib/navigation.ts`. This section only renders when `NAV_SECTIONS` is non-empty:
+
+```typescript
+// app/lib/navigation.ts
+export const NAV_SECTIONS: NavItem[] = [
+  { name: 'Get Started', href: '/docs/getting-started/introduction' },
+];
+```
+
+### 3. Content tree
+
+A grouped list of all documentation pages derived from `tree[0].children`. Each group shows its title as a small label and lists child pages with optional icons and new-page badges.
+
+## Hamburger animation
+
+The trigger button uses two `<span>` elements that animate between a hamburger (two horizontal lines) and a close icon (rotated X) when `open` toggles:
+
+```vue
+<span :class="open ? 'top-[0.4rem] -rotate-45' : 'top-1'" />
+<span :class="open ? 'top-[0.4rem] rotate-45' : 'top-2.5'" />
+```
+
+## Navigation behavior
+
+All links call `handleNavigate(path)` on click, which pushes the route via Vue Router and then closes the overlay by setting `open = false`:
+
+```typescript
+function handleNavigate(path: string) {
+  router.push(path);
+  open.value = false;
+}
+```
+
+## Page icons and badges
+
+The content tree section supports the same `navigation.icon` frontmatter field as `DocsSidebar`. Pages with `new: true` display a green dot badge next to their title.
+
+## Feature flag
+
+Sections whose `href` includes `/mcp` are hidden unless `showMcpDocs` is `true` in `app/lib/flag.ts`.
+
+<Tip>
+  The overlay uses `backdrop-blur-sm` and `bg-background/90` for a translucent effect. Adjust these classes in `MobileNav.vue` to change the overlay appearance.
+</Tip>
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="MainNav" href="/components/main-nav">
+    Desktop counterpart showing the same top-level navigation items.
+  </Card>
+  <Card title="DocsSidebar" href="/components/docs-sidebar">
+    Desktop sidebar with equivalent section pills and page tree.
+  </Card>
+  <Card title="SiteHeader" href="/components/site-header">
+    Parent component that renders MobileNav on small viewports.
+  </Card>
+</CardGroup>

@@ -1,0 +1,161 @@
+---
+title: DocTabs
+description: A flexible tabbed interface for organizing content sections in documentation pages.
+---
+
+The `DocTabs` component provides a border-bottom tab interface suited for documentation pages. It is composed of four MDC directives — `doc-tabs`, `doc-tabs-list`, `doc-tabs-trigger`, and `doc-tabs-content` — and supports both uncontrolled (`default-value`) and controlled (`model-value`) modes.
+
+## Usage
+
+Use the nested MDC directive syntax. The number of colons increases with nesting depth:
+
+```md
+::::doc-tabs{default-value="cli"}
+  :::doc-tabs-list
+    ::doc-tabs-trigger{value="cli"}
+    CLI
+    ::
+
+    ::doc-tabs-trigger{value="manual"}
+    Manual
+    ::
+  :::
+
+  :::doc-tabs-content{value="cli"}
+  CLI content here
+  :::
+
+  :::doc-tabs-content{value="manual"}
+  Manual content here
+  :::
+::::
+```
+
+## Examples
+
+### Basic tabs
+
+```md
+::::doc-tabs{default-value="tab1"}
+  :::doc-tabs-list
+    ::doc-tabs-trigger{value="tab1"}
+    Tab 1
+    ::
+
+    ::doc-tabs-trigger{value="tab2"}
+    Tab 2
+    ::
+  :::
+
+  :::doc-tabs-content{value="tab1"}
+  Content for tab 1.
+  :::
+
+  :::doc-tabs-content{value="tab2"}
+  Content for tab 2.
+  :::
+::::
+```
+
+### With CodeBlockCommand
+
+Combine with `CodeBlockCommand` inside tab content to display package manager options:
+
+```md
+:::doc-tabs-content{value="cli"}
+  ::code-block-command{code="npx shadcn-vue@latest add button"}
+  ::
+:::
+```
+
+### Installation guide
+
+A common pattern is showing CLI vs. manual installation instructions:
+
+```md
+::::doc-tabs{default-value="cli"}
+  :::doc-tabs-list
+    ::doc-tabs-trigger{value="cli"}
+    CLI
+    ::
+
+    ::doc-tabs-trigger{value="manual"}
+    Manual
+    ::
+  :::
+
+  :::doc-tabs-content{value="cli"}
+  ::code-block-command{code="npx shadcn-vue@latest add dialog command"}
+  ::
+  :::
+
+  :::doc-tabs-content{value="manual"}
+    ::steps
+      ::step
+      Install the following dependencies:
+      ::
+
+      ```bash
+      npm install reka-ui
+      ```
+
+      ::step
+      Copy and paste the source code into your project.
+      ::
+
+      ::step
+      Update the import paths to match your project setup.
+      ::
+    ::
+  :::
+::::
+```
+
+## Features
+
+- **Flexible**: Supports any number of tabs with arbitrary string values.
+- **Controlled and uncontrolled**: Use `default-value` for uncontrolled mode or bind `model-value` for controlled mode with `v-model`.
+- **Styled**: Renders a border-bottom tab variant that matches the shadcn-vue documentation aesthetic.
+- **Composable**: Works alongside `CodeBlockCommand` and `Steps` for rich installation guides.
+
+## API reference
+
+### DocTabs
+
+<ParamField path="default-value" type="string">
+  The value of the tab that should be active by default in uncontrolled mode.
+</ParamField>
+
+<ParamField path="model-value" type="string">
+  The controlled value of the active tab. Use with `v-model` for two-way binding.
+</ParamField>
+
+<ParamField path="class" type="string">
+  Additional CSS classes applied to the root `Tabs` element.
+</ParamField>
+
+### DocTabsList
+
+<ParamField path="class" type="string">
+  Additional CSS classes applied to the tab list container.
+</ParamField>
+
+### DocTabsTrigger
+
+<ParamField path="value" type="string" required>
+  Unique string identifier for this tab. Must match the corresponding `DocTabsContent` value.
+</ParamField>
+
+<ParamField path="class" type="string">
+  Additional CSS classes applied to the trigger element.
+</ParamField>
+
+### DocTabsContent
+
+<ParamField path="value" type="string" required>
+  The value that activates this content panel. Must match a `DocTabsTrigger` value.
+</ParamField>
+
+<ParamField path="class" type="string">
+  Additional CSS classes applied to the content panel.
+</ParamField>

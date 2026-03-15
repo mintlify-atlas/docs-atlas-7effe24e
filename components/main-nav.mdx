@@ -1,0 +1,89 @@
+---
+title: MainNav
+description: The desktop horizontal navigation bar rendered inside SiteHeader, showing top-level site links with active-state highlighting.
+---
+
+`MainNav` renders a horizontal row of navigation links for desktop viewports. It is hidden on mobile (the `MobileNav` component handles those breakpoints instead). The active link is highlighted in the primary color when the current route matches the item's `href`.
+
+**File:** `app/components/MainNav.vue`
+
+## Props
+
+<ParamField path="items" type="{ href: string; name: string }[]" required>
+  Array of navigation items to render. Each item requires an `href` (route path) and a `name` (display label). Typically populated from `MAIN_NAVIGATION` in `app/lib/navigation.ts`.
+</ParamField>
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes applied to the `<nav>` element.
+</ParamField>
+
+## Usage
+
+`MainNav` is used inside `SiteHeader.vue` and is visible only on `lg` screens and wider:
+
+```vue
+<!-- Inside SiteHeader.vue -->
+<MainNav :items="MAIN_NAVIGATION" class="hidden lg:flex" />
+```
+
+You can also render it standalone with a custom items array:
+
+```vue
+<script setup lang="ts">
+const navItems = [
+  { href: '/docs/getting-started/introduction', name: 'Docs' },
+  { href: '/changelog', name: 'Changelog' },
+];
+</script>
+
+<template>
+  <MainNav :items="navItems" />
+</template>
+```
+
+## Navigation items
+
+Manage the default items by editing `MAIN_NAVIGATION` in `app/lib/navigation.ts`:
+
+```typescript
+// app/lib/navigation.ts
+export const MAIN_NAVIGATION: NavItem[] = [
+  { href: '/docs/getting-started/introduction', name: 'Docs' },
+  { href: '/docs/prose-demo', name: 'Demo' },
+];
+```
+
+Changes here automatically apply to both `MainNav` (desktop) and `MobileNav` (mobile) because both components receive `MAIN_NAVIGATION` from `SiteHeader`.
+
+## Active state
+
+The current route is compared to each item's `href` via Vue Router's `useRoute()`. An exact match applies `text-primary`; all other links use `text-muted-foreground`:
+
+```typescript
+path === item.href ? 'text-primary' : 'text-muted-foreground'
+```
+
+<Note>
+  Active state uses an exact route match, not a prefix match. If you link to a section root (e.g. `/docs`) and the user is on a child page (e.g. `/docs/quickstart`), the link will not appear active. Use the full path to the first page in the section if you want a persistent active state.
+</Note>
+
+## Styling
+
+Each link is wrapped in a ghost `Button` component:
+
+| State | Class |
+|---|---|
+| Active | `text-primary` |
+| Inactive | `text-muted-foreground` |
+| Hover | `hover:text-primary` (transition applied) |
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="MobileNav" href="/components/mobile-nav">
+    Mobile counterpart showing the same navigation items in a full-screen overlay.
+  </Card>
+  <Card title="SiteHeader" href="/components/site-header">
+    Parent component that renders MainNav on desktop viewports.
+  </Card>
+</CardGroup>

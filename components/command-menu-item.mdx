@@ -1,0 +1,107 @@
+---
+title: CommandMenuItem
+description: An enhanced command palette item with reactive visibility filtering and highlight detection via MutationObserver.
+---
+
+`CommandMenuItem` is a drop-in replacement for the base shadcn-vue `CommandItem` used within `CommandMenu`. It adds two capabilities not available in the underlying primitive: reactive show/hide filtering driven by the command state, and a `highlight` event fired whenever the item receives keyboard or mouse focus.
+
+## File location
+
+`app/components/CommandMenuItem.vue`
+
+## Usage
+
+```vue
+<script setup lang="ts">
+function handleSelect() {
+  console.log('item selected')
+}
+
+function handleHighlight() {
+  // Update footer copy payload, etc.
+  console.log('item highlighted')
+}
+</script>
+
+<template>
+  <CommandMenuItem
+    value="Deploy application"
+    :keywords="['deploy', 'publish', 'release']"
+    @select="handleSelect"
+    @highlight="handleHighlight"
+  >
+    Deploy application
+  </CommandMenuItem>
+</template>
+```
+
+## Props
+
+<ParamField path="value" type="string" required>
+  The primary searchable string for this item. The command menu's filter function checks this value against the active search query. Must be unique within its `CommandGroup`.
+</ParamField>
+
+<ParamField path="keywords" type="string[]">
+  Additional search terms appended to `value` during filtering. Useful for synonyms or abbreviations that aren't part of the visible label.
+
+  ```vue
+  <CommandMenuItem
+    value="Toggle theme"
+    :keywords="['dark mode', 'light mode', 'color scheme']"
+  >
+    Toggle theme
+  </CommandMenuItem>
+  ```
+</ParamField>
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Extra CSS classes merged onto the underlying `<li>` element via `cn()`. Applied on top of the default styles.
+</ParamField>
+
+## Events
+
+<ParamField path="select" type="() => void">
+  Emitted when the user activates the item via `Enter` or a mouse click.
+</ParamField>
+
+<ParamField path="highlight" type="() => void">
+  Emitted when the item receives highlight state — either through keyboard navigation or mouse hover. Detected via a `MutationObserver` watching for the `data-highlighted` attribute on the underlying DOM element.
+</ParamField>
+
+## Slots
+
+| Name | Description |
+| --- | --- |
+| `default` | Item content — icon, label, badge, etc. Rendered inside the `CommandItem` wrapper. |
+
+## Visibility filtering
+
+The component reads `filterState.search` from the parent `Command` context. When a search query is present, the item is only rendered if the combined string `"${value} ${keywords.join(' ')}"` contains the query (case-insensitive). When there is no active query the item is always visible.
+
+This client-side filtering runs in addition to the server-side search results displayed in the **Search Results** group.
+
+## Default styling
+
+```
+h-9 rounded-md border border-transparent px-3 font-medium
+data-highlighted:border-input data-highlighted:bg-input/50
+data-[selected=true]:border-input data-[selected=true]:bg-input/50
+```
+
+## Integration with CommandMenu
+
+`CommandMenuItem` is used directly inside `CommandMenu` for the **Actions** and **Blocks** groups:
+
+```vue
+<CommandGroup heading="Actions">
+  <CommandMenuItem
+    value="click to copy"
+    :keywords="['copy', 'clipboard']"
+    @highlight="handleCopyHighlight"
+    @select="() => copy('click to copy')"
+  >
+    <Copy class="size-4" />
+    click to copy
+  </CommandMenuItem>
+</CommandGroup>
+```

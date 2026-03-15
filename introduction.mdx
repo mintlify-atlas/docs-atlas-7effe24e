@@ -1,0 +1,75 @@
+---
+title: Introduction
+description: shadcn-docs-template is a production-ready documentation site template built with Nuxt 4 and shadcn-vue — engineered for speed, clarity, and developer sanity.
+---
+
+**shadcn-docs-template** is an open-source documentation template that combines the power of [Nuxt 4](https://nuxt.com) and [shadcn-vue](https://www.shadcn-vue.com) to give you a beautiful, fully-featured docs site out of the box. It handles the hard parts — theming, search, syntax highlighting, dark mode, and SEO — so you can focus on writing content instead of wiring infrastructure.
+
+The template is content-driven via [Nuxt Content 3](https://content.nuxt.com), meaning all your documentation lives as Markdown (MDX) files that you can version-control alongside your code. Whether you're documenting a library, an internal tool, or a commercial product, shadcn-docs-template gives you a solid, professional foundation to build on.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Nuxt 4 & Nuxt Content 3" icon="layers">
+    Built on the latest Nuxt ecosystem with ISR caching, file-based routing, and
+    a content pipeline powered by Nuxt Content 3.
+  </Card>
+  <Card title="shadcn-vue components" icon="palette">
+    Pre-integrated shadcn-vue component library gives you polished, accessible
+    UI primitives ready to drop into any page.
+  </Card>
+  <Card title="Tailwind CSS 4" icon="paintbrush">
+    Modern utility-first styling with the latest Tailwind features and the
+    `@tailwindcss/typography` plugin for beautiful prose.
+  </Card>
+  <Card title="Dark mode" icon="moon">
+    First-class light and dark theme support via `@nuxtjs/color-mode`, with no
+    flash of unstyled content.
+  </Card>
+  <Card title="Integrated search" icon="search">
+    Full-text search API included out of the box, backed by Nuxt Content's
+    built-in search with a 1-hour cache for fast responses.
+  </Card>
+  <Card title="Syntax highlighting" icon="code">
+    Powered by [Shiki](https://shiki.style) with GitHub Light and GitHub Dark
+    themes. Supports TypeScript, Vue, Bash, JSON, YAML, and more.
+  </Card>
+  <Card title="OG image generation" icon="image">
+    Automatic Open Graph image generation via `nuxt-og-image` with Geist font
+    at 1200×630 for rich social media previews.
+  </Card>
+  <Card title="Performance & SEO" icon="bolt">
+    Pages are prerendered or ISR-cached at build time. Meta tags, keywords, and
+    structured markup are handled automatically.
+  </Card>
+</CardGroup>
+
+## Why use this template
+
+Building a docs site from scratch with Nuxt and shadcn-vue is entirely possible, but it takes significant time to assemble all the pieces: navigation, sidebar, search, theming, MDX components, code highlighting, and OG images. shadcn-docs-template has already done that work.
+
+<Note>
+  The template is 100% open source under a permissive license. You can fork it,
+  modify it, and ship it as the documentation for your own project — commercial
+  or otherwise.
+</Note>
+
+Compared to building from scratch, you get:
+
+- A proven project structure that scales from a handful of pages to hundreds
+- MDC (Markdown Components) support so you can embed Vue components directly in Markdown
+- A navigation system driven by two small TypeScript files (`siteConfig.ts` and `navigation.ts`) — no complex CMS config
+- Cloudflare D1-compatible SQLite database for content queries, making deployment to the edge straightforward
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="terminal" href="/getting-started/installation">
+    Clone the repository, install dependencies, and start the development
+    server in under five minutes.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/getting-started/quickstart">
+    Configure your site name, navigation, and add your first documentation
+    page.
+  </Card>
+</CardGroup>

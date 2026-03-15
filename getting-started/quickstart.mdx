@@ -1,0 +1,168 @@
+---
+title: Quickstart
+description: Configure your site settings, set up navigation, add your first documentation page, and build for production.
+---
+
+This guide takes you from a freshly cloned shadcn-docs-template to a working docs site with your own branding and content. Complete the [Installation](/getting-started/installation) step first.
+
+<Steps>
+  <Step title="Configure site metadata">
+    Open `app/lib/siteConfig.ts`. This file exports a single `siteConfig`
+    object that controls your site's identity and social sharing metadata.
+
+    ```typescript app/lib/siteConfig.ts
+    import type { Links, SiteConfig } from './siteConfig'
+
+    const repoUrl = 'https://github.com/your-org/your-repo'
+
+    export const siteConfig: SiteConfig = {
+      name: 'My Docs',                        // Appears in the header and browser tab
+      url: 'https://docs.example.com',        // Canonical URL for SEO and OG tags
+      ogImage: 'https://docs.example.com/og.png', // 1200×630 Open Graph image
+      description: 'Documentation for My Project — fast, clear, and always up to date.',
+      links: {
+        github: repoUrl,
+        githubAPI: `https://api.github.com/repos/your-org/your-repo`,
+      },
+    }
+    ```
+
+    The fields map to the following uses:
+
+    | Field | Purpose |
+    |-------|---------|
+    | `name` | Site title displayed in the header |
+    | `url` | Canonical base URL used for `<link rel="canonical">` and sitemap |
+    | `ogImage` | Default Open Graph image for social sharing |
+    | `description` | Meta description for the home page |
+    | `links.github` | Link shown in the header GitHub button |
+    | `links.githubAPI` | Used to fetch the live star count from the GitHub API |
+  </Step>
+
+  <Step title="Configure navigation">
+    Open `app/lib/navigation.ts`. This file defines two arrays that control
+    what appears in the site header and the top navigation bar.
+
+    **`MAIN_NAVIGATION`** — links rendered in the site header:
+
+    ```typescript app/lib/navigation.ts
+    export const MAIN_NAVIGATION: NavItem[] = [
+      {
+        href: '/docs/getting-started/introduction',
+        name: 'Docs',
+      },
+      {
+        href: '/blog',
+        name: 'Blog',
+      },
+    ]
+    ```
+
+    **`NAV_SECTIONS`** — top-level section pills shown in the sidebar and
+    mobile menu. Each entry corresponds to a root section of your docs:
+
+    ```typescript app/lib/navigation.ts
+    export const NAV_SECTIONS: NavItem[] = [
+      { name: 'Get Started', href: '/docs/getting-started/introduction' },
+      { name: 'Guides',      href: '/docs/guides/overview' },
+    ]
+    ```
+
+    <Tip>
+      The `href` in `NAV_SECTIONS` should point to the first page of that
+      section. Nuxt Content will automatically build the sidebar for each
+      section from the directory structure under `content/docs/`.
+    </Tip>
+  </Step>
+
+  <Step title="Add your first documentation page">
+    Documentation lives in the `content/docs/` directory. Nuxt Content
+    uses the file system for routing, and numeric prefixes (`1.`, `2.`)
+    control the sidebar sort order without appearing in the URL.
+
+    Create a new Markdown file:
+
+    ```bash
+    mkdir -p content/docs/1.getting-started
+    touch content/docs/1.getting-started/3.my-first-page.md
+    ```
+
+    Add frontmatter and content to the file:
+
+    ```markdown content/docs/1.getting-started/3.my-first-page.md
+    ---
+    title: My First Page
+    description: A short description shown in search results and link previews.
+    ---
+
+    Welcome to my first page! Start writing your content here.
+
+    ## A section heading
+
+    You can use standard Markdown, plus MDC components like `::callout` blocks,
+    code groups, and any Vue component registered in `components/content/`.
+    ```
+
+    The page is immediately available at
+    `http://localhost:3000/docs/getting-started/my-first-page` — no
+    rebuild required.
+
+    <Info>
+      The numeric prefix in the filename (`3.`) sets the sidebar order but is
+      stripped from the URL. A file named `3.my-first-page.md` is served at
+      `/docs/getting-started/my-first-page`.
+    </Info>
+  </Step>
+
+  <Step title="Build for production">
+    When you're ready to deploy, build an optimized production bundle:
+
+    ```bash
+    bun run build
+    ```
+
+    This produces a `.output/` directory containing the server bundle and
+    static assets. To preview the production build locally before deploying:
+
+    ```bash
+    bun run preview
+    ```
+
+    If you want to deploy as a fully static site with all pages
+    pre-rendered at build time, use the generate command instead:
+
+    ```bash
+    bun run generate
+    ```
+
+    <Note>
+      The default `nuxt.config.ts` uses ISR (Incremental Static Regeneration)
+      with a 1-hour cache for all `/docs/**` routes. This means pages are
+      generated on the first request and served from cache until they expire —
+      no full rebuild needed when you update content.
+    </Note>
+  </Step>
+</Steps>
+
+## Next steps
+
+You now have a running docs site with your own branding, navigation, and at least one page. Here are some directions to explore next:
+
+<CardGroup cols={2}>
+  <Card title="Add more pages" icon="file-plus">
+    Keep adding `.md` files under `content/docs/`. Create subdirectories to
+    group related pages — each directory becomes a sidebar section.
+  </Card>
+  <Card title="Customize the theme" icon="palette">
+    Edit `assets/css/main.css` and the Tailwind configuration to match your
+    brand colors and typography.
+  </Card>
+  <Card title="Deploy" icon="cloud">
+    The template is optimized for deployment on Cloudflare Pages (with D1 for
+    content queries), Vercel, and any Node.js-compatible host.
+  </Card>
+  <Card title="Use MDC components" icon="puzzle">
+    Embed callouts, tabs, code groups, and custom Vue components directly in
+    your Markdown using the MDC syntax.
+  </Card>
+</CardGroup>

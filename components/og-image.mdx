@@ -1,0 +1,142 @@
+---
+title: OgImage
+description: A custom Open Graph image template that generates social preview cards with a dark background, dashed border decorations, and responsive typography using the Nuxt OG Image module.
+---
+
+The `OgImage/Custom` component is a server-rendered Vue template used by the [Nuxt OG Image](https://nuxtseo.com/og-image/getting-started/installation) module to generate social sharing cards. It produces a 1200 × 630 px image with the page title, description, and Vue branding.
+
+## File location
+
+`app/components/OgImage/Custom.vue`
+
+## Configuration
+
+Register the template in `nuxt.config.ts`:
+
+```typescript
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['nuxt-og-image'],
+  ogImage: {
+    fonts: ['Geist:400', 'Geist:600'],
+  },
+})
+```
+
+Then call `defineOgImageComponent` in any page to activate it:
+
+```vue
+<!-- pages/[...slug].vue -->
+<script setup lang="ts">
+defineOgImageComponent('Custom', {
+  title: page.value.title,
+  description: page.value.description,
+})
+</script>
+```
+
+## Props
+
+<ParamField path="title" type="string">
+  The page title rendered as the primary headline. Font size adapts based on length:
+
+  - `title.length > 20` → `64 px`
+  - `title.length ≤ 20` → `80 px`
+
+  `text-wrap: balance` is applied for even line breaks.
+</ParamField>
+
+<ParamField path="description" type="string">
+  The page description rendered below the title in `40 px` stone-400 text with `text-wrap: balance`.
+</ParamField>
+
+## Visual design
+
+| Element | Details |
+| --- | --- |
+| Background | Solid black (`#000`) |
+| Text color | White |
+| Font | Geist (400 and 600 weights) |
+| Left / right border | Dashed vertical line at `left-16` / `right-16`, `stone-700` |
+| Top / bottom border | Solid horizontal line at `top-16` / `bottom-16`, `stone-700` |
+| Branding logo | Vue `V` mark in `#41B883` at `bottom-24 right-24` |
+| Title weight | `600` |
+| Description weight | `400`, `stone-400` color |
+
+## Full template
+
+```vue
+<script setup lang="ts">
+defineProps({
+  title: String,
+  description: String,
+})
+</script>
+
+<template>
+  <div class="flex size-full bg-black text-white" :style="{ fontFamily: 'Geist' }">
+    <!-- Border decorations -->
+    <div class="absolute inset-y-0 left-16 flex w-px border border-dashed border-stone-700" />
+    <div class="absolute inset-y-0 right-16 flex w-px border border-dashed border-stone-700" />
+    <div class="absolute inset-x-0 top-16 flex h-px border border-stone-700" />
+    <div class="absolute inset-x-0 bottom-16 flex h-px border border-stone-700" />
+
+    <!-- Vue logo -->
+    <div class="absolute right-24 bottom-24">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"
+           width="48" height="48" style="color: #41B883">
+        <line x1="208" y1="128" x2="128" y2="208"
+              stroke="currentColor" stroke-linecap="round"
+              stroke-linejoin="round" stroke-width="32" />
+        <line x1="192" y1="40" x2="40" y2="192"
+              stroke="currentColor" stroke-linecap="round"
+              stroke-linejoin="round" stroke-width="32" />
+      </svg>
+    </div>
+
+    <!-- Content -->
+    <div class="absolute inset-32 flex w-[896px] flex-col justify-center">
+      <div class="flex grow flex-col justify-center"
+           :style="{
+             textWrap: 'balance',
+             fontWeight: 600,
+             fontSize: title && title.length > 20 ? 64 : 80,
+             letterSpacing: '-0.04em',
+           }">
+        {{ title }}
+      </div>
+      <div class="grow text-[40px] leading-normal text-stone-400"
+           :style="{ fontWeight: 400, textWrap: 'balance' }">
+        {{ description }}
+      </div>
+    </div>
+  </div>
+</template>
+```
+
+## Customization
+
+### Change colors and branding
+
+Edit `app/components/OgImage/Custom.vue` directly:
+
+- Swap `bg-black text-white` for any background and text color.
+- Replace the Vue SVG with your own logo.
+- Change `stone-700` border colors to match your brand palette.
+
+### Override per page
+
+Pass different values via `defineOgImageComponent`:
+
+```vue
+<script setup lang="ts">
+defineOgImageComponent('Custom', {
+  title: 'Custom Title',
+  description: 'A custom description for this specific page.',
+})
+</script>
+```
+
+<Tip>
+  Preview your OG images locally at `/__og-image__/image/{route}/og.png` while running the dev server.
+</Tip>

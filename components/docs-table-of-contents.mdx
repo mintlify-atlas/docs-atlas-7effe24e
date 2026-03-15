@@ -1,0 +1,120 @@
+---
+title: DocsTableOfContents
+description: A right-side table of contents that lists page headings and highlights the currently visible section as the user scrolls.
+---
+
+`DocsTableOfContents` reads a `Toc` object from Nuxt Content and renders an anchor list for all headings on the page. It uses `IntersectionObserver` to track which heading is currently in view and applies an active style to the corresponding link. Two display variants are available: a persistent list for desktop sidebars and a dropdown for compact or mobile layouts.
+
+**File:** `app/components/DocsTableOfContents.vue`
+
+## Props
+
+<ParamField path="toc" type="Toc" required>
+  The table of contents object provided by Nuxt Content's `useContent()` composable. Contains a `links` array of `TocLink` items representing each heading on the page.
+</ParamField>
+
+<ParamField path="variant" type="'list' | 'dropdown'" default="'list'">
+  Controls the display mode. Use `list` for a persistent vertical list (typically in a right sidebar) and `dropdown` for a compact trigger button that opens a scrollable menu.
+</ParamField>
+
+<ParamField path="class" type="HTMLAttributes['class']">
+  Additional CSS classes applied to the root element.
+</ParamField>
+
+## Usage
+
+### List variant (default)
+
+Typically placed in a right-side column on documentation pages:
+
+```vue
+<script setup lang="ts">
+import type { Toc } from '@nuxt/content';
+
+const { toc } = useContent();
+</script>
+
+<template>
+  <aside>
+    <DocsTableOfContents :toc="toc" />
+  </aside>
+</template>
+```
+
+### Dropdown variant
+
+Useful in page headers or mobile layouts where vertical space is limited:
+
+```vue
+<template>
+  <DocsTableOfContents :toc="toc" variant="dropdown" />
+</template>
+```
+
+The dropdown renders an **On This Page** trigger button that opens a scrollable `DropdownMenu`.
+
+## Active section detection
+
+The component sets up an `IntersectionObserver` (via VueUse's `useIntersectionObserver`) on every heading element listed in the flattened TOC. When a heading enters the top 20% of the viewport the `activeHeading` ref updates and the corresponding anchor receives the `data-[active=true]` attribute.
+
+```typescript
+useIntersectionObserver(elements, (entries) => {
+  for (const entry of entries) {
+    if (entry.isIntersecting) {
+      activeHeading.value = entry.target.id;
+    }
+  }
+}, { rootMargin: '0% 0% -80% 0%' });
+```
+
+<Tip>
+  If you need the active highlight to trigger earlier or later while scrolling, edit the `rootMargin` value in `DocsTableOfContents.vue`. Increasing the negative bottom margin (e.g. `-90%`) activates headings sooner.
+</Tip>
+
+## TOC data shape
+
+The `toc` prop expects the structure returned by Nuxt Content:
+
+```typescript
+interface Toc {
+  title: string;       // Page title
+  depth: number;       // Maximum heading depth rendered
+  searchDepth: number; // Maximum depth indexed for search
+  links: TocLink[];    // Top-level heading links
+}
+
+interface TocLink {
+  id: string;           // Heading element ID (used as anchor)
+  text: string;         // Heading text content
+  depth: number;        // Heading level: 2 = h2, 3 = h3, 4 = h4
+  children?: TocLink[]; // Nested sub-headings
+}
+```
+
+The component flattens nested children into a single list with indentation applied via `data-depth` attributes:
+
+| Depth | Indentation class |
+|---|---|
+| `2` (h2) | No indent |
+| `3` (h3) | `pl-4` |
+| `4` (h4) | `pl-6` |
+
+## Styling
+
+Active and inactive link states are controlled by `data-*` attributes:
+
+| Attribute | Active value | Applied class |
+|---|---|---|
+| `data-active` | `true` | `text-foreground` (visible) |
+| `data-active` | `false` | `text-muted-foreground` (dimmed) |
+
+## Related components
+
+<CardGroup cols={2}>
+  <Card title="DocsSidebar" href="/components/docs-sidebar">
+    Left-side navigation that pairs with the table of contents.
+  </Card>
+  <Card title="PageHeader" href="/components/page-header">
+    Top-of-page heading area commonly used alongside the TOC.
+  </Card>
+</CardGroup>
