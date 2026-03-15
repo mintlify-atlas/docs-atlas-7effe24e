@@ -1,0 +1,114 @@
+{
+  "projectType": "frontend",
+  "projectName": "shadcn-docs-template",
+  "projectDescription": "A production-ready documentation site template built with Nuxt 4, shadcn-vue, and Tailwind CSS 4, providing pre-built components, MDX-style MDC support, dark mode, and search out of the box.",
+  "theme": "willow",
+  "primaryColor": "#18181b",
+  "lightColor": "#f4f4f5",
+  "darkColor": "#09090b",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/installation",
+              "getting-started/quickstart"
+            ]
+          },
+          {
+            "group": "Customize",
+            "pages": [
+              "customization/overview",
+              "customization/site-config",
+              "customization/navigation",
+              "customization/mdc-components",
+              "customization/composables",
+              "customization/writing-docs"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Components",
+        "groups": [
+          {
+            "group": "Content Components",
+            "pages": [
+              "components/callout",
+              "components/component-preview",
+              "components/doc-tabs",
+              "components/steps",
+              "components/code-block-command"
+            ]
+          },
+          {
+            "group": "Layout Components",
+            "pages": [
+              "components/site-header",
+              "components/site-footer",
+              "components/site-body",
+              "components/site-config",
+              "components/docs-sidebar",
+              "components/docs-table-of-contents",
+              "components/main-nav",
+              "components/mobile-nav",
+              "components/page-header"
+            ]
+          },
+          {
+            "group": "UI Utilities",
+            "pages": [
+              "components/command-menu",
+              "components/command-menu-item",
+              "components/command-menu-kbd",
+              "components/copy-button",
+              "components/copy-code-button",
+              "components/docs-copy-page",
+              "components/mode-switcher",
+              "components/lucide-icon",
+              "components/github-link",
+              "components/og-image"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Nuxt 4 & Nuxt Content 3 for fast, file-based MDC documentation",
+    "shadcn-vue integration with beautifully styled, accessible UI components",
+    "Tailwind CSS 4 for utility-first modern styling",
+    "Built-in dark/light mode via @nuxtjs/color-mode",
+    "Integrated search API with command palette (⌘K / Ctrl+K)",
+    "ComponentPreview MDC: interactive component demos with source code tabs",
+    "Callout MDC component with multiple types (info, warning, error, success, tip, danger)",
+    "Steps MDC component for sequential instructions",
+    "ISR (Incremental Static Regeneration) caching for optimal performance",
+    "OG image generation with nuxt-og-image",
+    "Syntax highlighting via nuxt-shiki with light/dark themes",
+    "Fully customizable site config, navigation, and sidebar via TypeScript constants"
+  ],
+  "publicApiSurface": [
+    "siteConfig (app/lib/siteConfig.ts) — branding, URLs, OG image",
+    "MAIN_NAVIGATION (app/lib/navigation.ts) — header nav links",
+    "NAV_SECTIONS (app/lib/navigation.ts) — sidebar section pills",
+    "SIDEBAR_EXCLUDED_SECTIONS (app/lib/navigation.ts) — hide sidebar groups",
+    "SIDEBAR_EXCLUDED_PAGES (app/lib/navigation.ts) — hide sidebar pages",
+    "showMcpDocs (app/lib/flag.ts) — toggle MCP documentation sections",
+    "ComponentPreview MDC — ::component-preview{name props align hideCode}",
+    "ComponentSource MDC — ::component-source{name title}",
+    "Callout MDC — ::callout{type title icon}",
+    "Steps / Step MDC — ::steps / ::step",
+    "DocTabs MDC — ::doc-tabs",
+    "ContentKbd MDC — :ContentKbd[]",
+    "useNavigation() composable — transformed sidebar navigation data",
+    "useConfig() composable — layout, packageManager, installationType preferences",
+    "useColor() composable — color format preference and last copied value",
+    "useIsMac() composable — macOS platform detection",
+    "useSearch() composable — search functionality"
+  ]
+}
